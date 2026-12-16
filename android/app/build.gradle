@@ -43,7 +43,9 @@ android {
             if (signFile.exists()) signingConfig signingConfigs.test
         }
         release {
-            minifyEnabled true
+            // 縮減會砍掉靠反射載入的 Capacitor 外掛（檢舉快手踩過：Play 版一打開就閃退）
+            minifyEnabled false
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

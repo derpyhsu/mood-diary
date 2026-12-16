@@ -53,9 +53,8 @@ const M: Record<string, [V, V, V]> = {
   saveFail: ['剛剛寫的沒存進去，手機空間可能滿了。', 'That didn’t save. Your phone may be full.', '保存できませんでした。空き容量が足りないかもしれません。'], exportNow: ['先匯出', 'Export', '書き出す'],
   broken: ['日記檔案讀不出來', 'Your diary can’t be read', '日記を読み込めません'], brokenP: ['原本的檔案還在，沒有被動過。手機的「文件／MoodDiary」裡有每天的備份，選最新的一份放回來就好。', 'The original file is untouched. There are daily backups in Documents/MoodDiary. Pick the latest one to restore.', '元のファイルはそのまま残っています。「Documents/MoodDiary」に毎日のバックアップがあるので、最新のものを選んでください。'], pickBackup: ['選備份檔', 'Choose a backup', 'バックアップを選ぶ'],
   // 照片
-  pBar: [(p) => `拍了 ${p.n} 張，\n挑幾張放進來`, (p) => `${ph(p.n)} that day.\nAdd a few?`, (p) => `写真が${p.n}枚。\n入れてみる？`], pAsk: ['放這天的照片進來', 'Add photos from this day', 'この日の写真を入れる'], pAdd: ['加照片', 'Add photos', '写真を追加'],
-  pDay: ['這天拍的', 'That day', 'この日'], pAll: ['整個相簿', 'All photos', 'すべて'], pPut: [(p) => (p.n ? `放進 ${p.n} 張` : '不放照片'), (p) => (p.n ? `Add ${ph(p.n)}` : 'No photos'), (p) => (p.n ? `${p.n}枚を入れる` : '写真なし')], pTitle: ['挑照片', 'Choose photos', '写真を選ぶ'],
-  pNone: ['這天沒有拍照片', 'No photos from that day', 'この日の写真はありません'], pNoneAll: ['相簿裡沒有照片', 'No photos in your gallery', 'アルバムに写真がありません'], pSome: ['現在只看得到你允許的照片。', 'Only the photos you allowed are shown.', '許可した写真だけが表示されています。'], pMore: ['改一下', 'Change', '変更'], pFail: ['照片讀不到，再試一次', 'Couldn’t load photos. Please try again.', '写真を読み込めませんでした。もう一度お試しください'],
+  pAdd: ['加照片', 'Add photos', '写真を追加'],
+    pFail: ['照片讀不到，再試一次', 'Couldn’t load photos. Please try again.', '写真を読み込めませんでした。もう一度お試しください'],
   pRemove: ['拿掉這張', 'Remove', 'この写真を外す'], pRemoved: ['拿掉了，相簿裡的還在', 'Removed here. It’s still in your gallery.', '外しました。アルバムには残っています'], pOpen: [(p) => `第 ${p.n} 張照片`, (p) => `Photo ${p.n}`, (p) => `写真 ${p.n}`], pMax: [(p) => `一天最多 ${p.n} 張`, (p) => `Up to ${p.n} a day`, (p) => `1日${p.n}枚までです`],
 }
 export const setting = ref<LangSetting>('system')
