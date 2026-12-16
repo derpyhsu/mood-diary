@@ -1,18 +1,19 @@
 import { reactive } from 'vue'
-import { BiometricAuth } from '@aparajita/capacitor-biometric-auth'
+import { registerPlugin } from '@capacitor/core'
 import { native, state } from './store.ts'
+const DeviceLock = registerPlugin<{ isSecure(): Promise<{ secure: boolean }>; verify(o: { reason: string }): Promise<void> }>('DeviceLock')
 export const lock = reactive({ on: false, cover: false, busy: false })
 export async function verify(reason: string) {
   if (!native) return true
   lock.busy = true
   try {
-    await BiometricAuth.authenticate({ reason, androidTitle: '心情日記', cancelTitle: '取消', allowDeviceCredential: true })
+    await DeviceLock.verify({ reason })
     return true
   } catch { return false } finally { setTimeout(() => (lock.busy = false), 600) }
 }
 export async function canLock() {
   if (!native) return true
-  try { const r = await BiometricAuth.checkBiometry(); return r.isAvailable || r.deviceIsSecure } catch { return false }
+  try { return (await DeviceLock.isSecure()).secure } catch { return false }
 }
 export async function unlock() {
   if (lock.busy) return

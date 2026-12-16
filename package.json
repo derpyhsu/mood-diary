@@ -9,7 +9,6 @@
     "test": "node --test --experimental-strip-types test/*.test.ts"
   },
   "dependencies": {
-    "@aparajita/capacitor-biometric-auth": "^10.0.0",
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
@@ -20,7 +19,7 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1",
+    "@capacitor/cli": "^9.2.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
