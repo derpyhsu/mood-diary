@@ -1,0 +1,53 @@
+name: build-aab
+# 上架 Google Play 用。只能手動觸發，產出 Release play-N。
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取出上傳金鑰
+        env:
+          KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          STORE_PW: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          for n in KEYSTORE_B64 STORE_PW KEY_ALIAS KEY_PW; do
+            [ -n "${!n}" ] || { echo "::error::缺少 Secret（$n）"; exit 1; }
+          done
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          # 先驗金鑰和密碼，錯了馬上停；只印公開的指紋
+          keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass:env STORE_PW -alias "$KEY_ALIAS" | grep 'SHA1:'
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 打包 AAB
+        working-directory: android
+        env:
+          UPLOAD_KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew :app:bundleRelease --stacktrace
+      - name: 刪掉金鑰
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - name: 確認有簽章
+        run: |
+          mkdir -p out && cp android/app/build/outputs/bundle/release/app-release.aab "out/mood-diary-play-${GITHUB_RUN_NUMBER}.aab"
+          jarsigner -verify out/*.aab | grep -q 'jar verified'
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "play-${GITHUB_RUN_NUMBER}" out/*.aab --prerelease --title "play ${GITHUB_RUN_NUMBER}" --notes "Google Play 上架用 AAB"
