@@ -1,0 +1,1 @@
+{ "appId": "tw.derpy.mooddiary", "appName": "心情日記", "webDir": "dist", "android": { "backgroundColor": "#f6c344" }, "plugins": { "SystemBars": { "insetsHandling": "css" }, "LocalNotifications": { "smallIcon": "ic_stat_heart", "iconColor": "#f6c344" } } }
