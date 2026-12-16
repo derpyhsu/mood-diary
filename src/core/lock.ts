@@ -18,7 +18,9 @@ export async function canLock() {
 export async function unlock() {
   if (lock.busy) return
   // 手機已經拿掉螢幕鎖：沒有東西可以驗證，別把自己關在外面。
-  if (!(await canLock())) { state.settings.lock = false; lock.on = false; return }
+  // 只有確定沒有螢幕鎖才放行；檢查本身出錯就維持上鎖。
+  const secure = native ? await DeviceLock.isSecure().then((r) => r.secure, () => true) : true
+  if (!secure) { state.settings.lock = false; lock.on = false; return }
   if (await verify('打開你的日記')) lock.on = false
 }
 let away = 0
