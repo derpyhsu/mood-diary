@@ -17,7 +17,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // 2026-01-01 起算的分鐘數：新版一定能蓋過舊版
         versionCode((int) (System.currentTimeMillis().intdiv(60_000L) - 29_453_760L))
-        versionName "0.2.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
