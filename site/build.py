@@ -4,26 +4,26 @@ cwd=os.getcwd(); os.chdir('/home/claude/diary'); ns={}; s=open('v2.py').read(); 
 mood=lambda k,n:ns['mood'](k,n).replace('style="display:block;flex:none;"','').replace(' stroke="%s" stroke-width="0"'%ns['C'][k-1],'') if k!=2 else ns['mood'](k,n)
 HEART='<g transform="translate(14 -20)"><path d="M172 246C168 342 214 392 292 392C356 392 388 366 384 312M112 292L96 344" fill="none" stroke="{c}" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="252" cy="186" rx="25" ry="38" fill="{c}"/><ellipse cx="366" cy="200" rx="25" ry="38" fill="{c}"/></g>'
 D={
-'zh':dict(hl='zh-Hant',app='心情日記',t='心情日記 隱私權政策',m='最後更新：2026 年 12 月 16 日',st='先講重點',toc='目錄',sum=['你的日記只存在你的手機，我們沒有伺服器，收不到也看不到。','照片留在你的相簿，App 只讀得到你挑的那幾張。','沒有帳號、沒有廣告，也沒有分析追蹤。'],s=[
-('存了哪些資料','心情日記在你的手機上存放：每天選的狀態、寫的文字、日期和你的設定；如果你放了照片，還有那些照片在相簿裡的位置、檔名、大小和拍攝時間。我們看不到這些資料。'),
+'zh':dict(hl='zh-Hant',app='心情日記',t='心情日記 隱私權政策',m='最後更新：2026 年 12 月 16 日',toc='目錄',sum=['日記只存在你的手機裡，我們看不到。','照片還是在你的相簿，App 只讀得到你挑的那幾張。','不用註冊，沒有廣告，也不會追蹤你。'],s=[
+('存了哪些資料','每天選的狀態、寫的文字、日期和設定。有放照片的話，還會記下照片在相簿裡的位置、檔名、大小和拍攝時間。這些都存在你的手機裡，我們沒有伺服器，也沒有使用任何分析工具。'),
 ('照片','照片由 Android 系統的選照片畫面挑選，App 不會要求讀取整個相簿。原始照片不會被修改或上傳。為了顯示照片，App 會在手機的暫存空間產生尺寸較小的預覽圖。'),
 ('備份','App 預設每天在手機的「文件／MoodDiary」存一份備份，保留最近 14 份，不含照片。備份沒有加密，能讀取這個資料夾的人或 App 都可能看到內容，你可以在設定裡關掉。','如果你的手機開了 Android 備份，Android 可能會把日記放進你自己的 Google 帳號備份，換手機時可以還原。這份備份屬於你、由 Google 管理，我們無法存取。','你自己匯出或分享的檔案，會存到你選擇的地方。'),
 ('App 鎖','打開指紋鎖後，驗證由 Android 系統完成。App 只會知道有沒有通過，拿不到你的指紋、臉部資料或密碼。'),
-('通知','只有你打開「晚上提醒我」才會發通知，由手機自己排程，不經過任何伺服器。'),
-('你的選擇','你可以在 App 裡刪除任何一天的日記。移除 App 會刪掉 App 內的資料，但「文件／MoodDiary」裡的備份會留著，要自己刪除。相簿裡的照片不會受影響。'),
+('通知','打開「晚上提醒我」才會有通知，時間由手機自己計算。'),
+('刪除資料','任何一天的日記都可以在 App 裡刪掉。移除 App 後，日記會一起刪除，但「文件／MoodDiary」裡的備份還在，要自己刪。相簿裡的照片不會動到。'),
 ('兒童','本 App 不是為 13 歲以下兒童設計，也不會刻意收集兒童的資料。'),
 ('聯絡我們','有問題請寫信到 <a href="mailto:hsuderpy@gmail.com">hsuderpy@gmail.com</a>。政策有修改時會更新本頁和上方日期。')]),
-'en':dict(hl='en',app='Mood Diary',t='Mood Diary Privacy Policy',m='Last updated: December 16, 2026',st='The short version',toc='Contents',sum=['Your diary stays on your phone. We run no servers, so we never receive or see it.','Photos stay in your gallery. The app can only read the ones you pick.','There is no account, no ads and no analytics.'],s=[
-('What is stored','On your phone, Mood Diary keeps the mood you pick each day, what you write, the dates and your settings. If you add photos, it also keeps their location in your gallery, file name, size and the time they were taken. We cannot see any of this.'),
+'en':dict(hl='en',app='Mood Diary',t='Mood Diary Privacy Policy',m='Last updated: December 16, 2026',toc='Contents',sum=['Your diary is only on your phone. We can’t see it.','Photos stay in your gallery. The app can only read the ones you pick.','No sign-up, no ads, no tracking.'],s=[
+('What is stored','On your phone, Mood Diary keeps the mood you pick each day, what you write, the dates and your settings. If you add photos, it also keeps their location in your gallery, file name, size and the time they were taken. We have no servers and use no analytics tools, so none of it reaches us.'),
 ('Photos','You choose photos with Android’s own photo picker, and the app never asks to read your whole gallery. Your original photos are not changed or uploaded. To show them, the app creates smaller previews in its temporary storage on your phone.'),
 ('Backups','By default, the app saves one backup a day in Documents/MoodDiary on your phone. It keeps the latest 14 and does not include photos. Backups are not encrypted, so anyone or any app that can read that folder may see them. You can turn this off in Settings.','If Android backup is on for your phone, Android may include your diary in your own Google account backup, so it can be restored on a new phone. That backup belongs to you and is managed by Google; we have no access to it.','Files you export or share are saved wherever you choose to send them.'),
 ('App lock','If you turn on the app lock, Android does the checking. The app only learns whether it passed. It never receives your fingerprint, face data or PIN.'),
-('Notifications','The app sends notifications only if you turn on the evening reminder. Your phone schedules them itself, without any server.'),
-('Your choices','You can delete any day in the app. Uninstalling deletes the app’s own data, but backups in Documents/MoodDiary stay until you delete them. Photos in your gallery are not affected.'),
+('Notifications','You only get notifications if you turn on the evening reminder. They are scheduled on your phone.'),
+('Deleting your data','You can delete any day in the app. Uninstalling deletes the app’s own data, but backups in Documents/MoodDiary stay until you delete them. Photos in your gallery are not affected.'),
 ('Children','Mood Diary is not directed at children under 13 and does not knowingly collect their data.'),
 ('Contact','Questions? Email <a href="mailto:hsuderpy@gmail.com">hsuderpy@gmail.com</a>. If this policy changes, this page and the date above will be updated.')]),
-'ja':dict(hl='ja',app='こころ日記',t='こころ日記 プライバシーポリシー',m='最終更新日：2026年12月16日',st='はじめに、大切なこと',toc='目次',sum=['日記はあなたの端末の中だけにあります。サーバーはないので、私たちが受け取ることも、見ることもありません。','写真はアルバムに残ったまま。アプリが読めるのは、選んだ写真だけです。','アカウントも、広告も、分析ツールもありません。'],s=[
-('保存するデータ','こころ日記は、毎日選んだ気分、書いた文章、日付、設定を端末に保存します。写真を入れた場合は、その写真のアルバム内の場所、ファイル名、サイズ、撮影日時も保存します。私たちがこれらを見ることはできません。'),
+'ja':dict(hl='ja',app='こころ日記',t='こころ日記 プライバシーポリシー',m='最終更新日：2026年12月16日',toc='目次',sum=['日記は端末の中だけ。私たちには見えません。','写真はアルバムに残ったまま。アプリが読めるのは選んだ写真だけです。','登録不要。広告も追跡もありません。'],s=[
+('保存するデータ','こころ日記は、毎日選んだ気分、書いた文章、日付、設定を端末に保存します。写真を入れた場合は、その写真のアルバム内の場所、ファイル名、サイズ、撮影日時も保存します。サーバーも分析ツールも使っていないため、私たちに届くことはありません。'),
 ('写真','写真は Android の写真選択画面で選びます。アルバム全体の読み取りは求めません。元の写真を変更したり、アップロードしたりすることもありません。表示のために、小さなプレビュー画像を端末の一時領域に作ります。'),
 ('バックアップ','初期設定では、1日1回、端末の「Documents/MoodDiary」にバックアップを保存します。最新の14件を残し、写真は含みません。暗号化されていないため、このフォルダを読める人やアプリは内容を見られる可能性があります。設定でオフにできます。','端末の Android バックアップがオンの場合、日記がご自身の Google アカウントのバックアップに含まれ、新しい端末で復元できることがあります。このバックアップはご自身のもので、Google が管理します。私たちはアクセスできません。','書き出したり共有したりしたファイルは、ご自身が選んだ場所に保存されます。'),
 ('アプリロック','アプリロックをオンにすると、確認は Android が行います。アプリにわかるのは認証できたかどうかだけで、指紋、顔のデータ、暗証番号を受け取ることはありません。'),
@@ -39,7 +39,7 @@ for l in('en','zh','ja'):
   <div class="head"><div class="wrap">
     <h1>{d['t']}</h1>
     <p class="meta">{d['m']}</p>
-    <div class="summary"><h2 class="st">{d['st']}</h2><ul>
+    <div class="summary"><ul>
 {chr(10).join(f'      <li>{mood(k,36)}<span>{x}</span></li>' for k,x in zip((4,3,5),d['sum']))}</ul></div>
   </div></div>
   <div class="wrap body">
@@ -90,7 +90,6 @@ h1{{font-size:clamp(28px,5vw,44px);line-height:1.25;font-weight:700;margin:0 0 8
 html[data-lang=zh] h1,html[data-lang=ja] h1{{word-break:keep-all;overflow-wrap:anywhere}}
 .meta{{color:var(--meta);font-size:15px;margin:0 0 28px}}
 .summary{{background:var(--card);border-radius:28px;padding:24px;max-width:680px}}
-.summary .st{{font-size:19px;line-height:1.4;margin:0 0 14px}}
 .summary ul{{margin:0;padding:0;list-style:none;display:grid;gap:14px}}
 .summary li{{display:flex;gap:14px;align-items:flex-start;line-height:1.6}}
 .summary li svg{{flex:none;margin-top:-4px}}
