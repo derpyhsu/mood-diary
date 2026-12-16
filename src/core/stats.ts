@@ -1,7 +1,9 @@
 import type { Mood } from './moods.ts'
-import { nameOf } from './moods.ts'
-import { monthName } from './days.ts'
-export interface Entry { m: Mood; t: string; u: number }
+/** 相簿裡的一張：id 是相簿位置，d 拍攝時間、n 檔名、s 大小用來在換手機後找回同一張。 */
+export interface Photo { id: string; d: number; n: string; s: number }
+export interface Entry { m: Mood; t: string; u: number; p?: Photo[] }
+/** 文案交給 i18n：只回傳要說哪一句。 */
+export interface Line { k: string; m?: Mood; n?: number }
 export type Entries = Record<string, Entry>
 export const MIN_DAYS = 7
 export function counts(e: Entries, month: string) {
@@ -10,24 +12,23 @@ export function counts(e: Entries, month: string) {
   return c
 }
 export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0)
-export function headline(c: number[], name: string) {
+export function headline(c: number[]): Line {
   const n = sum(c)
-  if (!n) return `${name}還沒有紀錄`
-  if (n < MIN_DAYS) return `記了 ${n} 天`
+  if (!n) return { k: 'hNone' }
+  if (n < MIN_DAYS) return { k: 'hFew', n }
   const max = Math.max(...c), top = c.flatMap((x, i) => (x === max ? [i + 1] : [])) as Mood[]
-  if (top.length > 1) return '各種日子都有'
-  return max / n >= 0.5 ? `多半是${nameOf(top[0])}的日子` : `最常是${nameOf(top[0])}的日子`
+  if (top.length > 1) return { k: 'hMix' }
+  return { k: max / n >= 0.5 ? 'hMost' : 'hTop', m: top[0] }
 }
 // 兩個月都至少 7 天才比較；差不到 10 個百分點就算差不多，「持平」也是正常的結果。
-export function compareLine(cur: number[], prev: number[], month: string, prevMonth: string) {
-  const a = sum(cur), b = sum(prev)
-  if (a < MIN_DAYS) return '滿 7 天之後，就會跟上個月比比看'
-  if (b < MIN_DAYS) return `${monthName(prevMonth)}的紀錄不夠多，先不比較`
+export function compareLine(cur: number[], prev: number[]): Line {
+  if (sum(cur) < MIN_DAYS) return { k: 'cWait' }
+  if (sum(prev) < MIN_DAYS) return { k: 'cNoPrev' }
   const low = (c: number[]) => (c[0] + c[1]) / sum(c), hi = (c: number[]) => (c[3] + c[4]) / sum(c)
-  const dl = low(cur) - low(prev), dh = hi(cur) - hi(prev), pm = monthName(prevMonth)
-  if (Math.abs(dl) >= 0.1) return `低落和煩的日子，比例比 ${pm}${dl < 0 ? '少' : '多'}`
-  if (Math.abs(dh) >= 0.1) return `滿足和開心的日子，比例比 ${pm}${dh > 0 ? '多' : '少'}`
-  return `跟 ${pm}差不多，穩穩的`
+  const dl = low(cur) - low(prev), dh = hi(cur) - hi(prev)
+  if (Math.abs(dl) >= 0.1) return { k: dl < 0 ? 'cLowLess' : 'cLowMore' }
+  if (Math.abs(dh) >= 0.1) return { k: dh > 0 ? 'cHiMore' : 'cHiLess' }
+  return { k: 'cSame' }
 }
 export function byMood(e: Entries, m: Mood) {
   return Object.keys(e).filter((k) => e[k].m === m).sort().reverse()
@@ -51,7 +52,11 @@ export function clean(x: unknown): Entries {
   const out: Entries = {}
   for (const k of Object.keys(src)) {
     const v = src[k]
-    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && [1, 2, 3, 4, 5].includes(v.m)) out[k] = { m: v.m, t: typeof v.t === 'string' ? v.t : '', u: Number(v.u) || 0 }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && [1, 2, 3, 4, 5].includes(v.m)) {
+      out[k] = { m: v.m, t: typeof v.t === 'string' ? v.t : '', u: Number(v.u) || 0 }
+      const p = Array.isArray(v.p) ? v.p.filter((x: any) => typeof x?.id === 'string' && x.id.startsWith('content://')).map((x: any) => ({ id: x.id, d: Number(x.d) || 0, n: String(x.n ?? ''), s: Number(x.s) || 0 })) : []
+      if (p.length) out[k].p = p
+    }
   }
   return out
 }

@@ -5,39 +5,42 @@ import Sheet from '../ui/Sheet.vue'
 import { state, askNotify, reschedule, exportAs, importFrom, backup } from '../core/store'
 import { canLock, verify } from '../core/lock'
 import { pop, say } from '../core/nav'
+import { t, when, setting } from '../core/i18n'
 const s = state.settings, sheet = ref(''), file = ref<HTMLInputElement>()
-const THEME = { system: '跟隨系統', light: '淺色', dark: '深色' }, SIZE = { m: '標準', l: '大', xl: '特大' }
+const THEME = { system: 'sys', light: 'light', dark: 'dark' }, SIZE = { m: 'szm', l: 'szl', xl: 'szxl' }, LANG = { zh: '繁體中文', en: 'English', ja: '日本語' }
 const at = computed(() => {
-  if (!s.backup) return '自動備份關著。'
-  if (state.backupFailed) return '剛剛沒備份成功，請先匯出一份放到別的地方。'
-  if (!state.backupAt) return '記下第一天之後就會開始備份。'
-  return `上次備份：${new Intl.DateTimeFormat('zh-TW', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(state.backupAt)}`
+  if (!s.backup) return t('bOff')
+  if (state.backupFailed) return t('bFail')
+  if (!state.backupAt) return t('bNone')
+  return t('bAt', { t: when(state.backupAt) })
 })
-async function remind() { if (!s.remind && !(await askNotify())) return say('要先在手機設定允許通知'); s.remind = !s.remind; reschedule() }
+async function remind() { if (!s.remind && !(await askNotify())) return say(t('needNotify')); s.remind = !s.remind; reschedule() }
 async function lockIt() {
-  if (!s.lock && !(await canLock())) return say('手機要先設好螢幕鎖')
-  if (await verify(s.lock ? '關掉指紋鎖' : '打開指紋鎖')) s.lock = !s.lock
+  if (!s.lock && !(await canLock())) return say(t('needLock'))
+  if (await verify(t(s.lock ? 'lockOff' : 'lockOn'))) s.lock = !s.lock
 }
 function bk() { s.backup = !s.backup; if (s.backup) backup() }
-async function doExport(k: 'json' | 'txt') { sheet.value = ''; try { await exportAs(k) } catch { say('匯出失敗，再試一次') } }
+function setLang(l: typeof s.lang) { s.lang = l; setting.value = l; sheet.value = ''; reschedule() }
+async function doExport(k: 'json' | 'txt') { sheet.value = ''; try { await exportAs(k) } catch { say(t('xFail')) } }
 async function doImport(e: Event) {
   const i = e.target as HTMLInputElement, f = i.files?.[0]; i.value = ''
   if (!f) return
-  try { const n = await importFrom(f); say(n ? `放回 ${n} 天` : '都已經在裡面了'); reschedule() } catch { say('這個檔案不是心情日記的備份') }
+  try { const n = await importFrom(f); say(n ? t('restored', { n }) : t('already')); reschedule() } catch { say(t('badFile')) }
 }
 </script>
 <template>
   <div class="page s">
-    <div><button class="backbtn top" @click="pop"><Icon n="back" :size="20" />返回</button></div><h1 class="h1">設定</h1>
-    <section><h2>每天</h2><div class="box"><button role="switch" :aria-checked="s.remind" @click="remind"><span>晚上提醒我</span><i class="sw" /></button>
-      <label :class="{ off: !s.remind }"><span>時間</span><input v-model="s.remindAt" type="time" required :disabled="!s.remind" @change="reschedule()"></label></div><p>今天記過就不會再提醒。</p></section>
-    <section><h2>外觀</h2><div class="box"><button @click="sheet = 'theme'"><span>主題</span><em>{{ THEME[s.theme] }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'size'"><span>文字大小</span><em>{{ SIZE[s.size] }}</em><Icon n="next" :size="16" /></button></div></section>
-    <section><h2>保管</h2><div class="box"><button role="switch" :aria-checked="s.lock" @click="lockIt"><span>指紋鎖</span><i class="sw" /></button><button role="switch" :aria-checked="s.backup" @click="bk"><span>自動備份</span><i class="sw" /></button>
-      <button @click="sheet = 'out'"><span>匯出全部日記</span><Icon n="next" :size="16" /></button><button @click="file?.click()"><span>從備份放回來</span><Icon n="next" :size="16" /></button></div><p>{{ at }}</p><p>備份在手機的「文件／心情日記」，留最近 14 份，沒有加密。偶爾匯出一份到雲端硬碟，手機掉了也不怕。</p></section>
+    <div><button class="backbtn top" @click="pop"><Icon n="back" :size="20" />{{ t('back') }}</button></div><h1 class="h1">{{ t('settings') }}</h1>
+    <section><h2>{{ t('gDaily') }}</h2><div class="box"><button role="switch" :aria-checked="s.remind" @click="remind"><span>{{ t('remind') }}</span><i class="sw" /></button>
+      <label :class="{ off: !s.remind }"><span>{{ t('time') }}</span><input v-model="s.remindAt" type="time" required :disabled="!s.remind" @change="reschedule()"></label></div><p>{{ t('remindP') }}</p></section>
+    <section><h2>{{ t('gLook') }}</h2><div class="box"><button @click="sheet = 'theme'"><span>{{ t('theme') }}</span><em>{{ t(THEME[s.theme]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'size'"><span>{{ t('size') }}</span><em>{{ t(SIZE[s.size]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'lang'"><span>{{ t('lang') }}</span><em>{{ s.lang === 'system' ? t('sys') : LANG[s.lang] }}</em><Icon n="next" :size="16" /></button></div></section>
+    <section><h2>{{ t('gKeep') }}</h2><div class="box"><button role="switch" :aria-checked="s.lock" @click="lockIt"><span>{{ t('lock') }}</span><i class="sw" /></button><button role="switch" :aria-checked="s.backup" @click="bk"><span>{{ t('backup') }}</span><i class="sw" /></button>
+      <button @click="sheet = 'out'"><span>{{ t('export') }}</span><Icon n="next" :size="16" /></button><button @click="file?.click()"><span>{{ t('restore') }}</span><Icon n="next" :size="16" /></button></div><p>{{ at }}</p><p>{{ t('bWhere') }}</p></section>
     <input ref="file" type="file" accept=".json,application/json" hidden @change="doImport">
-    <Sheet :open="sheet === 'theme'" title="主題" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in THEME" :key="k" role="radio" :aria-checked="s.theme === k" :class="{ on: s.theme === k }" @click="s.theme = k; sheet = ''">{{ n }}</button></div></Sheet>
-    <Sheet :open="sheet === 'size'" title="文字大小" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in SIZE" :key="k" role="radio" :aria-checked="s.size === k" :class="{ on: s.size === k }" @click="s.size = k; sheet = ''">{{ n }}</button></div></Sheet>
-    <Sheet :open="sheet === 'out'" title="匯出全部日記" @close="sheet = ''"><button class="primary" @click="doExport('json')">備份檔，之後可以放回來</button><button class="plain" @click="doExport('txt')">文字檔，直接打開就能讀</button></Sheet>
+    <Sheet :open="sheet === 'theme'" :title="t('theme')" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in THEME" :key="k" role="radio" :aria-checked="s.theme === k" :class="{ on: s.theme === k }" @click="s.theme = k; sheet = ''">{{ t(n) }}</button></div></Sheet>
+    <Sheet :open="sheet === 'size'" :title="t('size')" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in SIZE" :key="k" role="radio" :aria-checked="s.size === k" :class="{ on: s.size === k }" @click="s.size = k; sheet = ''">{{ t(n) }}</button></div></Sheet>
+    <Sheet :open="sheet === 'lang'" :title="t('lang')" @close="sheet = ''"><div class="opts" role="radiogroup"><button role="radio" :aria-checked="s.lang === 'system'" :class="{ on: s.lang === 'system' }" @click="setLang('system')">{{ t('sys') }}</button><button v-for="(n, k) in LANG" :key="k" role="radio" :lang="k" :aria-checked="s.lang === k" :class="{ on: s.lang === k }" @click="setLang(k)">{{ n }}</button></div></Sheet>
+    <Sheet :open="sheet === 'out'" :title="t('export')" @close="sheet = ''"><button class="primary" @click="doExport('json')">{{ t('xJson') }}</button><button class="plain" @click="doExport('txt')">{{ t('xTxt') }}</button></Sheet>
   </div>
 </template>
 <style scoped>

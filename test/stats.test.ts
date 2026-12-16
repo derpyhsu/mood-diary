@@ -1,23 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { headline, compareLine, pair, merge, clean, counts } from '../src/core/stats.ts'
-import { todayKey, shiftMonth, daysIn } from '../src/core/days.ts'
+import { _M } from '../src/core/i18n.ts'
+import { todayKey, shiftMonth, daysIn, span } from '../src/core/days.ts'
 test('凌晨四點前算前一天', () => {
   assert.equal(todayKey(new Date(2027, 0, 1, 1, 30)), '2026-12-31')
   assert.equal(todayKey(new Date(2027, 0, 1, 4, 0)), '2027-01-01')
 })
 test('跨年月份', () => { assert.equal(shiftMonth('2026-12', 1), '2027-01'); assert.equal(shiftMonth('2027-01', -1), '2026-12'); assert.equal(daysIn('2028-02'), 29) })
 test('標題', () => {
-  assert.equal(headline([0, 2, 9, 3, 1], '12 月'), '多半是平常的日子')
-  assert.equal(headline([0, 0, 3, 0, 0], '12 月'), '記了 3 天')
-  assert.equal(headline([0, 0, 4, 4, 0], '12 月'), '各種日子都有')
+  assert.deepEqual(headline([0, 2, 9, 3, 1]), { k: 'hMost', m: 3 })
+  assert.deepEqual(headline([0, 0, 3, 0, 0]), { k: 'hFew', n: 3 })
+  assert.deepEqual(headline([0, 0, 4, 4, 0]), { k: 'hMix' })
 })
 test('比較', () => {
   const nov = [1, 8, 14, 4, 1]
-  assert.match(compareLine([0, 2, 9, 3, 1], nov, '2026-12', '2026-11'), /比例比 11 月少/)
-  assert.match(compareLine(nov, nov, '2026-12', '2026-11'), /差不多/)
-  assert.match(compareLine([0, 1, 1, 0, 0], nov, '2026-12', '2026-11'), /滿 7 天/)
-  assert.match(compareLine(nov, [0, 0, 2, 0, 0], '2026-12', '2026-11'), /不夠多/)
+  assert.equal(compareLine([0, 2, 9, 3, 1], nov).k, 'cLowLess')
+  assert.equal(compareLine(nov, nov).k, 'cSame')
+  assert.equal(compareLine([0, 1, 1, 0, 0], nov).k, 'cWait')
+  assert.equal(compareLine(nov, [0, 0, 2, 0, 0]).k, 'cNoPrev')
 })
 test('對照要隔 14 天', () => {
   const e: any = { '2026-11-10': { m: 2, t: 'a', u: 1 }, '2026-12-08': { m: 2, t: '', u: 1 }, '2026-12-09': { m: 2, t: 'b', u: 1 }, '2026-12-01': { m: 5, t: 'c', u: 1 } }
@@ -31,4 +32,15 @@ test('匯入只補較新的，壞資料丟掉', () => {
   assert.equal(r.n, 1); assert.equal(r.out.a.t, 'new')
   assert.deepEqual(clean({ entries: { '2026-12-01': { m: 9 }, x: { m: 1 }, '2026-12-02': { m: 3 } } }), { '2026-12-02': { m: 3, t: '', u: 0 } })
   assert.throws(() => clean({ hello: 1 }))
+})
+test('照片紀錄留得住，來路不明的丟掉', () => {
+  const r = clean({ entries: { '2026-12-01': { m: 5, t: '', u: 1, p: [{ id: 'content://media/external/images/media/7', d: 1, n: 'a.jpg', s: 2 }, { id: 'https://x/y.jpg' }, null] } } })
+  assert.deepEqual(r['2026-12-01'].p, [{ id: 'content://media/external/images/media/7', d: 1, n: 'a.jpg', s: 2 }])
+})
+test('當天照片從凌晨四點算到隔天四點', () => {
+  const s = span('2026-12-31')
+  assert.equal(new Date(s.from).getHours(), 4); assert.equal(todayKey(new Date(s.to - 1)), '2026-12-31'); assert.equal(todayKey(new Date(s.to)), '2027-01-01')
+})
+test('三種語言都有字、沒有漏參數', () => {
+  for (const k in _M) { assert.equal(_M[k].length, 3, k); for (const v of _M[k]) { const x = typeof v === 'function' ? v({ m: 'M', d: 'D', n: 2, pm: 'P', a: 'A', b: 'B', x: 1, y: 2, t: 'T' }) : v; assert.ok(x && !/undefined|NaN/.test(x), k) } }
 })

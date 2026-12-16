@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nameOf, type Mood } from '../core/moods'
+import type { Mood } from '../core/moods'
+import { moodName } from '../core/i18n'
 defineProps<{ m: Mood; size: number; label?: boolean }>()
 const C = ['#8f96dc', '#f0825f', '#b5c0ae', '#62b899', '#f6c344']
 const INK = ['#14163c', '#3d1206', '#1f281b', '#06291e', '#3a2a00']
@@ -7,7 +8,7 @@ const SHAPE = ['<path d="M50 11C67 11 74 31 83 54C92 78 78 89 50 89C22 89 8 78 1
 const FACE = ['<path d="M32 50h9M59 50h9M41 69q9-8 18 0"/>', '<path d="M32 42l10 5M68 42l-10 5M37 66l6.5-5 6.5 5 6.5-5 6.5 5"/>', '<path d="M38 45v4M62 45v4M41 64h18"/>', '<path d="M30 49q6 5 12 0M58 49q6 5 12 0M40 62q10 8 20 0"/>', '<path d="M30 48q6-9 12 0M58 48q6-9 12 0"/><path fill="#3a2a00" d="M37 59h26q-2 14-13 14t-13-14Z"/>']
 </script>
 <template>
-  <svg class="mood" :width="size" :height="size" viewBox="0 0 100 100" :role="label ? 'img' : undefined" :aria-label="label ? nameOf(m) : undefined" :aria-hidden="label ? undefined : 'true'">
+  <svg class="mood" :width="size" :height="size" viewBox="0 0 100 100" :role="label ? 'img' : undefined" :aria-label="label ? moodName(m) : undefined" :aria-hidden="label ? undefined : 'true'">
     <g :fill="C[m - 1]" :stroke="C[m - 1]" stroke-width="0" v-html="SHAPE[m - 1]" />
     <g fill="none" :stroke="INK[m - 1]" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" v-html="FACE[m - 1]" />
   </svg>

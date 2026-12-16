@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue'
 import Mood from '../ui/Mood.vue'
 import Icon from '../ui/Icon.vue'
-import { nameOf, type Mood as M } from '../core/moods'
+import type { Mood as M } from '../core/moods'
 import { state } from '../core/store'
 import { counts, sum, headline, compareLine, pair } from '../core/stats'
-import { monthOf, shiftMonth, monthName, daysIn, firstWeekday, WEEK, short } from '../core/days'
+import { monthOf, shiftMonth, daysIn, firstWeekday } from '../core/days'
+import { t, monthName, monthShort, yearMonth, week, short, moodName } from '../core/i18n'
 import { push } from '../core/nav'
 const props = defineProps<{ today: string }>()
 const now = computed(() => monthOf(props.today)), month = ref(now.value)
@@ -16,20 +17,22 @@ const bars = computed(() => [[prev.value, old.value], [month.value, cur.value]].
 const days = computed(() => Array.from({ length: daysIn(month.value) }, (_, i) => `${month.value}-${String(i + 1).padStart(2, '0')}`))
 // 優先帶去看能「以前對現在」的狀態，低落和煩排前面。
 const link = computed(() => ([2, 1, 3, 4, 5] as M[]).find((m) => pair(state.entries, m)?.then) ?? null)
+const head = computed(() => { const h = headline(cur.value); return t(h.k, { n: h.n, m: h.m ? moodName(h.m) : monthName(month.value) }) })
+const line = computed(() => t(compareLine(cur.value, old.value).k, { pm: monthName(prev.value) }))
 function open(k: string) { if (k > props.today) return; push(state.entries[k] ? { name: 'write', day: k } : { name: 'pick', day: k }) }
 </script>
 <template>
   <div class="page ov">
-    <header class="head"><div class="bar"><span class="sub">{{ month.slice(0, 4) }} 年 {{ monthName(month) }}{{ month === now ? '，到今天' : '' }}</span>
-      <span><button aria-label="上個月" @click="month = prev"><Icon n="back" :size="20" /></button><button aria-label="下個月" :disabled="month >= now" @click="month = shiftMonth(month, 1)"><Icon n="next" :size="20" /></button></span></div>
-      <h1 class="h1">{{ headline(cur, monthName(month)) }}</h1></header>
-    <section class="card cal"><div class="g wk"><span v-for="w in WEEK" :key="w">{{ w }}</span></div>
+    <header class="head"><div class="bar"><span class="sub">{{ month === now ? t('soFar', { m: yearMonth(month) }) : yearMonth(month) }}</span>
+      <span><button :aria-label="t('prevMonth')" @click="month = prev"><Icon n="back" :size="20" /></button><button :aria-label="t('nextMonth')" :disabled="month >= now" @click="month = shiftMonth(month, 1)"><Icon n="next" :size="20" /></button></span></div>
+      <h1 class="h1">{{ head }}</h1></header>
+    <section class="card cal"><div class="g wk"><span v-for="(w, i) in week" :key="i">{{ w }}</span></div>
       <div class="g"><span v-for="i in firstWeekday(month)" :key="'x' + i" />
-        <button v-for="(k, i) in days" :key="k" :disabled="k > today" :aria-label="`${short(k)}，${state.entries[k] ? nameOf(state.entries[k].m) : k > today ? '還沒到' : '沒有記，點一下補上'}`" @click="open(k)">
+        <button v-for="(k, i) in days" :key="k" :disabled="k > today" :aria-label="short(k) + t('comma') + (state.entries[k] ? moodName(state.entries[k].m) : t(k > today ? 'notYet' : 'missing'))" @click="open(k)">
           <Mood v-if="state.entries[k]" :m="state.entries[k].m" :size="44" /><span v-else :class="{ miss: k <= today }">{{ i + 1 }}</span></button></div></section>
-    <section class="cmp"><h2>{{ compareLine(cur, old, month, prev) }}</h2>
-      <div v-for="[m, c] in bars" :key="m" class="line"><span>{{ monthName(m) }}</span><div class="stack" role="img" :aria-label="c.map((n, i) => `${nameOf((i + 1) as M)} ${n} 天`).join('，')"><template v-for="(n, i) in c" :key="i"><div v-if="n" :style="{ flexGrow: n, background: COLORS[i], color: INK[i] }">{{ n }}</div></template></div></div></section>
-    <button v-if="link" class="go" :style="{ background: `var(--t${link})` }" @click="push({ name: 'compare', mood: link })"><Mood :m="link" :size="52" /><span>看看{{ nameOf(link) }}的時候，以前和現在各寫了什麼</span><Icon n="next" :size="20" /></button>
+    <section class="cmp"><h2>{{ line }}</h2>
+      <div v-for="[m, c] in bars" :key="m" class="line"><span>{{ monthShort(m) }}</span><div class="stack" role="img" :aria-label="c.map((n, i) => t('nDays', { m: moodName(i + 1), n })).join(t('comma'))"><template v-for="(n, i) in c" :key="i"><div v-if="n" :style="{ flexGrow: n, background: COLORS[i], color: INK[i] }">{{ n }}</div></template></div></div></section>
+    <button v-if="link" class="go" :style="{ background: `var(--t${link})` }" @click="push({ name: 'compare', mood: link })"><Mood :m="link" :size="52" /><span>{{ t('goCompare', { m: moodName(link) }) }}</span><Icon n="next" :size="20" /></button>
   </div>
 </template>
 <style scoped>

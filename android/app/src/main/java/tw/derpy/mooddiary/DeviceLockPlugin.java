@@ -26,6 +26,7 @@ public class DeviceLockPlugin extends Plugin {
 
     @PluginMethod
     public void verify(PluginCall call) {
+        String title = call.getString("title", "Mood Diary");
         String reason = call.getString("reason", "");
         getActivity().runOnUiThread(() -> {
             try {
@@ -46,13 +47,13 @@ public class DeviceLockPlugin extends Plugin {
                 );
                 prompt.authenticate(
                     new BiometricPrompt.PromptInfo.Builder()
-                        .setTitle("心情日記")
+                        .setTitle(title)
                         .setSubtitle(reason)
                         .setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK | Authenticators.DEVICE_CREDENTIAL)
                         .build()
                 );
             } catch (Exception e) {
-                call.reject("無法開啟驗證", e);
+                call.reject("Cannot start verification", e);
             }
         });
     }

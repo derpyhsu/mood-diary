@@ -8,11 +8,9 @@ export function todayKey(now = new Date()) {
   return key(d)
 }
 export const parse = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12) }
-export const WEEK = '日一二三四五六'
-export const label = (k: string) => { const d = parse(k); return `${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${WEEK[d.getDay()]}` }
-export const short = (k: string) => { const d = parse(k); return `${d.getMonth() + 1} 月 ${d.getDate()} 日` }
 export const monthOf = (k: string) => k.slice(0, 7)
 export function shiftMonth(m: string, n: number) { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1, 12); return `${d.getFullYear()}-${p(d.getMonth() + 1)}` }
-export const monthName = (m: string) => `${Number(m.slice(5))} 月`
 export const daysIn = (m: string) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo, 0).getDate() }
 export const firstWeekday = (m: string) => parse(m + '-01').getDay()
+// 這個日記日涵蓋的時間（凌晨 4 點到隔天 4 點），找當天照片用。
+export function span(k: string) { const a = parse(k); a.setHours(DAY_START_HOUR, 0, 0, 0); const b = new Date(a); b.setDate(b.getDate() + 1); return { from: a.getTime(), to: b.getTime() } }

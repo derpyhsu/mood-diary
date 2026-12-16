@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue'
 export type Tab = 'today' | 'overview' | 'diary'
-export type Page = { id: number; name: 'write' | 'compare' | 'settings' | 'pick'; day?: string; mood?: number }
+export type Page = { id: number; name: 'write' | 'compare' | 'settings' | 'pick' | 'photo'; day?: string; mood?: number; at?: number }
 export const TABS: Tab[] = ['today', 'overview', 'diary']
 export const nav = reactive({ tab: 'today' as Tab, dir: 'left', stack: [] as Page[] })
 let id = 0
