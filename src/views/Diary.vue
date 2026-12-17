@@ -9,7 +9,7 @@ import { t, monthName, year, dayLine, moodName } from '../core/i18n'
 import { go, push } from '../core/nav'
 const groups = computed(() => {
   const g: { m: string; ks: string[] }[] = []
-  for (const k of Object.keys(state.entries).sort().reverse()) { const m = monthOf(k); if (g[g.length - 1]?.m !== m) g.push({ m, ks: [] }); g.at(-1)!.ks.push(k) }
+  for (const k of Object.keys(state.entries).sort().reverse()) { const m = monthOf(k); if (g[g.length - 1]?.m !== m) g.push({ m, ks: [] }); g[g.length - 1].ks.push(k) }
   return g
 })
 const pics = (k: string) => alive(state.entries[k].p)

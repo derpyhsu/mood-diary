@@ -1,5 +1,6 @@
 package tw.derpy.mooddiary;
 
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import com.getcapacitor.Plugin;
@@ -11,12 +12,25 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "WindowTint")
 public class WindowTintPlugin extends Plugin {
 
+    private Integer color;
+
     @PluginMethod
     public void set(PluginCall call) {
-        int color = Color.parseColor(call.getString("color", "#f5f5f8"));
+        color = Color.parseColor(call.getString("color", "#f5f5f8"));
         getActivity().runOnUiThread(() -> {
-            getActivity().getWindow().setBackgroundDrawable(new ColorDrawable(color));
+            paint();
             call.resolve();
         });
+    }
+
+    private void paint() {
+        if (color != null) getActivity().getWindow().setBackgroundDrawable(new ColorDrawable(color));
+    }
+
+    /** 系統切換深淺色會把視窗底色改回預設，再蓋一次。 */
+    @Override
+    protected void handleOnConfigurationChanged(Configuration newConfig) {
+        super.handleOnConfigurationChanged(newConfig);
+        getActivity().getWindow().getDecorView().post(this::paint);
     }
 }
