@@ -22,7 +22,7 @@ const dark = computed(() => (state.settings.theme === 'system' ? sysDark.value :
 const covered = computed(() => splash.value || lock.on || lock.cover)
 sys.addEventListener('change', (e) => (sysDark.value = e.matches))
 const WindowTint = registerPlugin<{ set(o: { color: string }): Promise<void> }>('WindowTint')
-const black = computed(() => nav.stack.at(-1)?.name === 'photo') // 看照片時整頁是黑的
+const black = computed(() => nav.stack[nav.stack.length - 1]?.name === 'photo') // 看照片時整頁是黑的
 watch([dark, () => state.settings.size, covered, lang, black], () => {
   document.documentElement.dataset.theme = dark.value ? 'dark' : 'light'
   document.documentElement.dataset.size = state.settings.size

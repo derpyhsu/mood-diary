@@ -1,3 +1,3 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-export default defineConfig({ plugins: [vue()], build: { target: 'chrome100', chunkSizeWarningLimit: 900 } })
+export default defineConfig({ plugins: [vue()], build: { target: 'chrome87', chunkSizeWarningLimit: 900 } })
