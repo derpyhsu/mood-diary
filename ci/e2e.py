@@ -24,8 +24,12 @@ def make(n, turn):
 
 make('A', False); make('B', True)
 for n in 'AB':
-    subprocess.run(['adb', 'push', f'{n}.jpg', f'/sdcard/Pictures/{n}.jpg'], check=True)
-    print(sh('am', 'broadcast', '-a', 'android.intent.action.MEDIA_SCANNER_SCAN_FILE', '-d', f'file:///sdcard/Pictures/{n}.jpg'))
+    for k in range(20):
+        sh('mkdir', '-p', '/sdcard/DCIM/Camera')
+        if subprocess.run(['adb', 'push', f'{n}.jpg', f'/sdcard/DCIM/Camera/{n}.jpg']).returncode == 0: break
+        time.sleep(4)
+    print(sh('ls', '-la', '/sdcard/', '/sdcard/DCIM/Camera'))
+    print(sh('am', 'broadcast', '-a', 'android.intent.action.MEDIA_SCANNER_SCAN_FILE', '-d', f'file:///sdcard/DCIM/Camera/{n}.jpg'))
 print(sh('content', 'call', '--uri', 'content://media', '--method', 'scan_volume', '--arg', 'external_primary'))
 ws = None; i = 0
 
