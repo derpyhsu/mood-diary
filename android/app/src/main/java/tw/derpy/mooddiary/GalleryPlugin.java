@@ -7,6 +7,10 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ColorSpace;
+import android.graphics.ImageDecoder;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -126,17 +130,29 @@ public class GalleryPlugin extends Plugin {
                     call.reject("Photo is gone", "GONE");
                     return;
                 }
-                File folder = new File(getContext().getCacheDir(), "thumbs");
-                if (!folder.exists() && !folder.mkdirs()) throw new IOException("no cache folder");
-                File file = new File(folder, Integer.toHexString(source.toString().hashCode()) + "-" + bytes + "-" + size + ".jpg");
+                File folder = new File(getContext().getCacheDir(), "photos");
+                if (!folder.exists()) {
+                    wipe(new File(getContext().getCacheDir(), "thumbs")); // 1.0.0 留下的模糊縮圖
+                    if (!folder.mkdirs() && !folder.isDirectory()) throw new IOException("no cache folder");
+                }
+                String name = Integer.toHexString(source.toString().hashCode()) + "-" + bytes + "-" + size;
+                File file = new File(folder, name + ".jpg");
                 if (!file.exists()) {
-                    Bitmap bitmap = decode(source, size);
-                    File part = File.createTempFile("thumb", ".part", folder);
+                    Bitmap bitmap;
+                    try {
+                        bitmap = decode(source, size);
+                    } catch (IOException | RuntimeException e) {
+                        // 原圖暫時打不開（例如只在雲端、現在沒網路）：先用系統的小圖頂著，下次再試
+                        if (Build.VERSION.SDK_INT < 29) throw e;
+                        bitmap = getContext().getContentResolver().loadThumbnail(source, new Size(size, size), null);
+                        file = new File(folder, name + "-low.jpg");
+                    }
+                    File part = File.createTempFile("photo", ".part", folder);
                     try (FileOutputStream out = new FileOutputStream(part)) {
-                        bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out);
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out);
                     }
                     bitmap.recycle();
-                    if (!part.renameTo(file)) throw new IOException("cannot store thumbnail");
+                    if (!part.renameTo(file)) throw new IOException("cannot store photo");
                 }
                 JSObject result = new JSObject();
                 result.put("path", "file://" + file.getAbsolutePath());
@@ -158,20 +174,54 @@ public class GalleryPlugin extends Plugin {
         }
     }
 
+    private static void wipe(File folder) {
+        File[] files = folder.listFiles();
+        if (files != null) for (File f : files) f.delete();
+        folder.delete();
+    }
+
+    /**
+     * 從原圖縮小，短邊縮到 size。
+     * 不用 loadThumbnail：選照片畫面給的網址只會回一張很小的縮圖，放大就糊了。
+     */
     private Bitmap decode(Uri uri, int size) throws IOException {
         ContentResolver resolver = getContext().getContentResolver();
-        if (Build.VERSION.SDK_INT >= 29) return resolver.loadThumbnail(uri, new Size(size, size), null);
+        if (Build.VERSION.SDK_INT >= 28) {
+            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri), (decoder, info, source) -> {
+                int w = info.getSize().getWidth(), h = info.getSize().getHeight();
+                float k = scale(w, h, size);
+                decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
+                if (k < 1) decoder.setTargetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+            });
+        }
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
         try (InputStream in = resolver.openInputStream(uri)) {
             BitmapFactory.decodeStream(in, null, options);
         }
-        options.inSampleSize = Math.max(1, Integer.highestOneBit(Math.max(1, Math.max(options.outWidth, options.outHeight) / size)));
+        options.inSampleSize = Math.max(1, Integer.highestOneBit(Math.max(1, (int) (1 / scale(options.outWidth, options.outHeight, size)))));
         options.inJustDecodeBounds = false;
+        Bitmap bitmap;
         try (InputStream in = resolver.openInputStream(uri)) {
-            Bitmap bitmap = BitmapFactory.decodeStream(in, null, options);
-            if (bitmap == null) throw new IOException("cannot decode");
-            return bitmap;
+            bitmap = BitmapFactory.decodeStream(in, null, options);
         }
+        if (bitmap == null) throw new IOException("cannot decode");
+        int turn = 0;
+        try (InputStream in = resolver.openInputStream(uri)) {
+            int o = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
+            turn = o == 3 ? 180 : o == 6 ? 90 : o == 8 ? 270 : 0;
+        } catch (IOException ignored) {
+            // 讀不到方向就照原樣
+        }
+        if (turn == 0) return bitmap;
+        Matrix matrix = new Matrix();
+        matrix.postRotate(turn);
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+    }
+
+    /** 短邊縮到 size；全景照這種很長的，長邊最多 2.4 倍。 */
+    private static float scale(int w, int h, int size) {
+        return Math.min(1f, Math.min((float) size / Math.min(w, h), size * 2.4f / Math.max(w, h)));
     }
 }

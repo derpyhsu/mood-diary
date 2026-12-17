@@ -20,7 +20,7 @@ const rich = (k: string) => !!state.entries[k].t.trim() || pics(k).length > 0
     <div v-if="!groups.length" class="empty"><Mood :m="3" :size="120" /><h1>{{ t('empty') }}</h1><button class="primary" @click="go('today')">{{ t('addToday') }}</button></div>
     <section v-for="g in groups" :key="g.m"><header class="head"><div class="sub">{{ year(g.m) }}</div><h1 class="h1">{{ monthName(g.m) }}</h1></header>
       <div class="list"><article v-for="k in g.ks" :key="k" :class="{ card: rich(k) }">
-        <div v-if="pics(k).length" class="pics" :class="'n' + Math.min(3, pics(k).length)"><button v-for="(p, i) in pics(k).slice(0, 3)" :key="p.id" :aria-label="t('pOpen', { n: i + 1 })" @click="push({ name: 'photo', day: k, at: i })"><PhotoBox :p="p" :size="i ? 480 : 900" /><b v-if="i === 2 && pics(k).length > 3">+{{ pics(k).length - 3 }}</b></button></div>
+        <div v-if="pics(k).length" class="pics" :class="'n' + Math.min(3, pics(k).length)"><button v-for="(p, i) in pics(k).slice(0, 3)" :key="p.id" :aria-label="t('pOpen', { n: i + 1 })" @click="push({ name: 'photo', day: k, at: i })"><PhotoBox :p="p" :size="pics(k).length === 1 ? 1080 : i ? 560 : 800" /><b v-if="i === 2 && pics(k).length > 3">+{{ pics(k).length - 3 }}</b></button></div>
         <button class="e" @click="push({ name: 'write', day: k })"><span class="ic"><Mood :m="state.entries[k].m" :size="rich(k) ? 52 : 40" /></span>
           <span class="b"><span class="sub">{{ dayLine(k) }}{{ t('comma') }}{{ moodName(state.entries[k].m) }}</span><span v-if="state.entries[k].t.trim()" class="t">{{ state.entries[k].t }}</span></span></button></article></div></section>
   </div>

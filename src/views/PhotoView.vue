@@ -15,7 +15,7 @@ async function removeIt() { const id = ps.value[i.value]?.id; await setPhotos(pr
 <template>
   <div class="page v">
     <header><button class="backbtn" @click="pop"><Icon n="back" :size="20" />{{ t('back') }}</button><button class="plain" @click="removeIt">{{ t('pRemove') }}</button></header>
-    <div ref="row" class="row" @scroll.passive="scroll"><div v-for="p in ps" :key="p.id"><PhotoBox :p="p" :size="1600" /></div></div>
+    <div ref="row" class="row" @scroll.passive="scroll"><div v-for="p in ps" :key="p.id"><PhotoBox :p="p" :size="1200" /></div></div>
     <div class="dots" aria-hidden="true"><i v-for="(p, n) in ps.length > 1 ? ps : []" :key="p.id" :class="{ on: n === i }" /></div>
     <p>{{ ps[i]?.d ? when(ps[i].d) : short(day) }}</p>
   </div>

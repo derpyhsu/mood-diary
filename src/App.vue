@@ -21,12 +21,13 @@ const today = ref(todayKey()), splash = ref(true), sys = matchMedia('(prefers-co
 const dark = computed(() => (state.settings.theme === 'system' ? sysDark.value : state.settings.theme === 'dark'))
 const covered = computed(() => splash.value || lock.on || lock.cover)
 sys.addEventListener('change', (e) => (sysDark.value = e.matches))
-watch([dark, () => state.settings.size, covered, lang], () => {
+const black = computed(() => nav.stack.at(-1)?.name === 'photo') // 看照片時整頁是黑的
+watch([dark, () => state.settings.size, covered, lang, black], () => {
   document.documentElement.dataset.theme = dark.value ? 'dark' : 'light'
   document.documentElement.dataset.size = state.settings.size
   document.documentElement.lang = { zh: 'zh-Hant', en: 'en', ja: 'ja' }[lang.value]
   document.title = t('app')
-  if (native) SystemBars.setStyle({ style: dark.value && !covered.value ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+  if (native) SystemBars.setStyle({ style: (dark.value || black.value) && !covered.value ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
 }, { immediate: true })
 const tick = () => { const d = todayKey(); if (d !== today.value) today.value = d }
 onMounted(async () => {
