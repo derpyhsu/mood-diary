@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { App as Cap } from '@capacitor/app'
-import { SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { native, state, load, reschedule, exportAs, importFrom } from './core/store'
 import { todayKey } from './core/days'
 import { nav, go, back, say, toast, TABS } from './core/nav'
@@ -21,13 +21,18 @@ const today = ref(todayKey()), splash = ref(true), sys = matchMedia('(prefers-co
 const dark = computed(() => (state.settings.theme === 'system' ? sysDark.value : state.settings.theme === 'dark'))
 const covered = computed(() => splash.value || lock.on || lock.cover)
 sys.addEventListener('change', (e) => (sysDark.value = e.matches))
+const WindowTint = registerPlugin<{ set(o: { color: string }): Promise<void> }>('WindowTint')
 const black = computed(() => nav.stack.at(-1)?.name === 'photo') // 看照片時整頁是黑的
 watch([dark, () => state.settings.size, covered, lang, black], () => {
   document.documentElement.dataset.theme = dark.value ? 'dark' : 'light'
   document.documentElement.dataset.size = state.settings.size
   document.documentElement.lang = { zh: 'zh-Hant', en: 'en', ja: 'ja' }[lang.value]
   document.title = t('app')
-  if (native) SystemBars.setStyle({ style: (dark.value || black.value) && !covered.value ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+  if (native) {
+    const night = (dark.value || black.value) && !covered.value
+    SystemBars.setStyle({ style: night ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+    WindowTint.set({ color: covered.value ? '#f6c344' : black.value ? '#0c0b11' : dark.value ? '#16151d' : '#f5f5f8' }).catch(() => {})
+  }
 }, { immediate: true })
 const tick = () => { const d = todayKey(); if (d !== today.value) today.value = d }
 onMounted(async () => {
