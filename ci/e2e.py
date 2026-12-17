@@ -4,7 +4,8 @@ from PIL import Image, ImageDraw, ImageFont
 O = 'out'; os.makedirs(O, exist_ok=True); P = 'tw.derpy.mooddiary'; api = sys.argv[1]
 
 def sh(*a):
-    r = subprocess.run(['adb', 'shell', *a], capture_output=True, timeout=90)
+    try: r = subprocess.run(['adb', 'shell', *a], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired: print('timeout', a); return ''
     return (r.stdout + r.stderr).decode(errors='ignore')
 
 def shot(n):
@@ -22,6 +23,7 @@ def make(n, turn):
     if turn: im = im.rotate(90, expand=True); ex[0x112] = 6
     im.save(f'{n}.jpg', quality=92, exif=ex)
 
+time.sleep(25)
 make('A', False); make('B', True)
 for n in 'AB':
     for k in range(20):
