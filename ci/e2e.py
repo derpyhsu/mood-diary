@@ -87,7 +87,7 @@ js("document.querySelector('.bar').click()"); time.sleep(7); shot('1-picker')
 ph = []
 for k in range(4):
     x, ns = nodes(); open(f'{O}/{api}-picker{k}.xml', 'w').write(x)
-    ph = [n for n in ns if re.match(r'(Photo|Media) ', n[1]) or n[0] in ('A.jpg', 'B.jpg')][:2]
+    ph = [n for n in ns if re.match(r'(Photo|Media) ', n[1]) or re.match(r'[AB]\.jpg,', n[1])][:2]
     if len(ph) == 2: break
     time.sleep(4)
 print('found', ph)
@@ -99,3 +99,4 @@ subprocess.run(['adb', 'install', '-r', 'new.apk'], check=True); start(); openwr
 js("[...document.querySelectorAll('.backbtn')].at(-1).click()"); time.sleep(1)
 js("[...document.querySelectorAll('nav button')].at(-1).click()"); time.sleep(4); print('new diary', js(INFO)); shot('new-diary')
 print(sh('run-as', P, 'ls', '-la', 'cache/photos', 'cache/thumbs'))
+js("[...document.querySelectorAll('nav button')][0].click()"); sh('cmd', 'uimode', 'night', 'yes'); time.sleep(4); shot('new-night')
