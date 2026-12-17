@@ -58,7 +58,11 @@ def js(c):
             return m['result']['result'].get('value')
 
 def start():
-    sh('am', 'force-stop', P); sh('am', 'start', '-n', P + '/.MainActivity'); time.sleep(8); attach(); time.sleep(3)
+    sh('am', 'force-stop', P); sh('am', 'start', '-n', P + '/.MainActivity'); time.sleep(8); attach()
+    for _ in range(30):
+        if js("!!document.querySelectorAll('.pick button')[3] && !document.querySelector('.splash')"): break
+        time.sleep(2)
+    time.sleep(2)
 
 def nodes():
     sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml'); r = []
@@ -73,11 +77,13 @@ def tap(b, hold=False):
 
 INFO = '''Promise.all([...document.querySelectorAll('.ph img')].map(async i=>{await i.decode().catch(()=>0);return [i.naturalWidth,i.naturalHeight,Math.round(i.getBoundingClientRect().width*devicePixelRatio),i.currentSrc.split('/').slice(-2).join('/')]})).then(a=>JSON.stringify(a))'''
 
+print('webview', sh('dumpsys', 'webviewupdate')[:300])
+
 def look(tag):
     print(tag, 'write', js(INFO)); shot(tag + '-write')
     js("document.querySelector('.strip button').click()"); time.sleep(5); print(tag, 'photo', js(INFO)); shot(tag + '-photo1')
     js("{const r=document.querySelector('.row');r.scrollTo(r.clientWidth,0)}"); time.sleep(3); shot(tag + '-photo2')
-    js("[...document.querySelectorAll('.backbtn')].at(-1).click()"); time.sleep(2); shot(tag + '-back')
+    js("[...document.querySelectorAll('.backbtn')].pop().click()"); time.sleep(2); shot(tag + '-back')
 
 def openwrite(): js("document.querySelector('.act .primary').click()"); time.sleep(3)
 
@@ -96,7 +102,7 @@ shot('2-selected'); x, ns = nodes(); open(f'{O}/{api}-sel.xml', 'w').write(x)
 b = [n for n in ns if re.match(r'(Add|Done|Select|Open|SELECT|OPEN)\b', n[0])]; print('btn', b); tap(b[-1][3]); time.sleep(6)
 look('old')
 subprocess.run(['adb', 'install', '-r', 'new.apk'], check=True); start(); openwrite(); look('new')
-js("[...document.querySelectorAll('.backbtn')].at(-1).click()"); time.sleep(1)
-js("[...document.querySelectorAll('nav button')].at(-1).click()"); time.sleep(4); print('new diary', js(INFO)); shot('new-diary')
+js("[...document.querySelectorAll('.backbtn')].pop().click()"); time.sleep(1)
+js("[...document.querySelectorAll('nav button')].pop().click()"); time.sleep(4); print('new diary', js(INFO)); shot('new-diary')
 print(sh('run-as', P, 'ls', '-la', 'cache/photos', 'cache/thumbs'))
 js("[...document.querySelectorAll('nav button')][0].click()"); sh('cmd', 'uimode', 'night', 'yes'); time.sleep(4); shot('new-night')
