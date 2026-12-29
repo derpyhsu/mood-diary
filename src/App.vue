@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { App as Cap } from '@capacitor/app'
+import { LocalNotifications } from '@capacitor/local-notifications'
 import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { native, state, load, reschedule, exportAs, importFrom } from './core/store'
 import { todayKey } from './core/days'
-import { nav, go, back, say, toast, TABS } from './core/nav'
+import { nav, go, back, home, say, toast, TABS } from './core/nav'
 import { lock, onActive, unlock } from './core/lock'
 import Today from './views/Today.vue'
 import Overview from './views/Overview.vue'
@@ -45,6 +46,7 @@ onMounted(async () => {
   setInterval(tick, 30_000)
   if (native) {
     Cap.addListener('backButton', () => { if (lock.on || lock.cover || !back()) Cap.minimizeApp() })
+    LocalNotifications.addListener('localNotificationActionPerformed', () => { tick(); home() })
     Cap.addListener('appStateChange', ({ isActive }) => { onActive(isActive); if (isActive) { tick(); reschedule(); refresh() } })
   }
 })

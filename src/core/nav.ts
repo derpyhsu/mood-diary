@@ -18,6 +18,8 @@ export function back() {
   if (nav.tab !== 'today') { go('today'); return true }
   return false
 }
+/** 點提醒進來：不管停在哪，都回到「今天」。寫到一半的字離開那頁時會自己存。 */
+export function home() { for (const close of [...layers].reverse()) close(); nav.stack.splice(0); go('today') }
 export const toast = ref('')
 let t = 0
 export function say(s: string) { toast.value = s; clearTimeout(t); t = window.setTimeout(() => (toast.value = ''), 2400) }
