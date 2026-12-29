@@ -117,6 +117,6 @@ js("[...document.querySelectorAll('nav button')][0].click()"); sh('cmd', 'uimode
 # 打字：鍵盤出來時「返回」「存起來」和文字框都看得到
 sh('cmd', 'uimode', 'night', 'no'); time.sleep(3); openwrite(); shot('kb0')
 x = js("(()=>{const r=document.querySelector('textarea').getBoundingClientRect();return [(r.x+80)*devicePixelRatio,(r.y+40)*devicePixelRatio]})()")
-sh('input', 'tap', str(int(x[0])), str(int(x[1]))); time.sleep(5); sh('input', 'text', 'hello'); time.sleep(1); shot('kb1')
+sh('input', 'tap', '540', '1500'); time.sleep(6); shot('kb-up'); sh('input', 'text', 'hello'); time.sleep(1); shot('kb1')
 print('keyboard', js("JSON.stringify([innerHeight, document.querySelector('.w .primary, .w button:last-child')?.getBoundingClientRect().top, document.documentElement.className, document.querySelector('textarea').value])"), 'mInputShown=true' in sh('dumpsys', 'input_method'))
 print('crash', 'FATAL EXCEPTION' in subprocess.run(['adb', 'logcat', '-d', '-b', 'crash'], capture_output=True).stdout.decode(errors='ignore'))
