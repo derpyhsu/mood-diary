@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "心情日記";
+"NSPhotoLibraryUsageDescription" = "在日記裡顯示你挑的照片，不會改動原圖，也不會上傳。";
+"NSFaceIDUsageDescription" = "打開日記前，確認是你本人。";

@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { parse } from './days.ts'
+import { platform } from './platform.ts'
 export type Lang = 'zh' | 'en' | 'ja'
 export type LangSetting = 'system' | Lang
 type P = Record<string, any>
@@ -56,13 +57,26 @@ const M: Record<string, [V, V, V]> = {
   // 照片
   pAdd: ['加照片', 'Add photos', '写真を追加'],
     pFail: ['照片讀不到，再試一次', 'Couldn’t load photos. Please try again.', '写真を読み込めませんでした。もう一度お試しください'],
+  pDenied: ['要先到手機的「設定」，讓心情日記看得到照片', 'Allow photo access in your phone’s Settings first', '先に端末の「設定」で写真へのアクセスを許可してください'],
+  pNone: ['沒有挑到新的照片', 'No new photos picked', '新しい写真は選ばれていません'],
   pRemove: ['拿掉這張', 'Remove', 'この写真を外す'], pRemoved: ['拿掉了，相簿裡的還在', 'Removed here. It’s still in your gallery.', '外しました。アルバムには残っています'], pOpen: [(p) => `第 ${p.n} 張照片`, (p) => `Photo ${p.n}`, (p) => `写真 ${p.n}`], pMax: [(p) => `一天最多 ${p.n} 張`, (p) => `Up to ${p.n} a day`, (p) => `1日${p.n}枚までです`],
+}
+// iPhone 版說法不同的地方：沒有「文件／MoodDiary」的備份，鎖是 Face ID 或密碼，照片要相簿權限
+const I: typeof M = {
+  lock: ['App 鎖', 'App lock', 'アプリロック'], lockOn: ['打開 App 鎖', 'Turn on app lock', 'アプリロックをオンにする'], lockOff: ['關掉 App 鎖', 'Turn off app lock', 'アプリロックをオフにする'],
+  needLock: ['iPhone 要先設好密碼', 'Set up a passcode on your iPhone first', '先に iPhone のパスコードを設定してください'],
+  needNotify: ['要先到 iPhone 的「設定」允許通知', 'Allow notifications in iPhone Settings first', '先に iPhone の「設定」で通知を許可してください'],
+  bWhere: ['有開 iCloud 備份的話，日記會跟著 iPhone 一起備份。刪掉 App，日記也會不見，偶爾匯出一份放到別的地方比較安心。備份檔沒有加密，也不含照片。', 'If iCloud Backup is on, your diary is backed up with your iPhone. Deleting the app deletes your diary too, so export a copy now and then. Exported files are not encrypted and don’t include photos.', 'iCloudバックアップがオンなら、日記も iPhone と一緒にバックアップされます。アプリを削除すると日記も消えるので、ときどき書き出しておくと安心です。書き出したファイルは暗号化されず、写真は含まれません。'],
+  brokenP: ['原本的檔案還在，沒有被動過。之前有匯出過備份的話，選最新的一份放回來就好。', 'The original file is untouched. If you’ve exported a backup before, pick the latest one to restore.', '元のファイルはそのまま残っています。以前に書き出したバックアップがあれば、最新のものを選んでください。'],
+  saveFail: ['剛剛寫的沒存進去，iPhone 空間可能滿了。', 'That didn’t save. Your iPhone may be full.', '保存できませんでした。iPhone の空き容量が足りないかもしれません。'],
+  delP: ['這天的狀態和寫的字都會刪掉。相簿裡的照片不會動。', 'The mood and the words will be deleted. Your photos stay in the Photos app.', '気分と文章が削除されます。「写真」アプリの写真はそのままです。'],
+  pRemoved: ['拿掉了，相簿裡的還在', 'Removed here. It’s still in the Photos app.', '外しました。「写真」アプリには残っています'],
 }
 export const setting = ref<LangSetting>('system')
 const sysLang = (): Lang => { for (const l of navigator.languages ?? [navigator.language]) { const s = l.slice(0, 2).toLowerCase(); if (s === 'zh' || s === 'en' || s === 'ja') return s as Lang } return 'en' }
 export const lang = computed<Lang>(() => (setting.value === 'system' ? sysLang() : setting.value))
 export const LOCALE = { zh: 'zh-TW', en: 'en-US', ja: 'ja-JP' }
-export function t(k: string, p: P = {}): string { const v = M[k][{ zh: 0, en: 1, ja: 2 }[lang.value]]; return typeof v === 'function' ? v(p) : v }
+export function t(k: string, p: P = {}): string { const v = ((platform.ios && I[k]) || M[k])[{ zh: 0, en: 1, ja: 2 }[lang.value]]; return typeof v === 'function' ? v(p) : v }
 export const moodName = (m: number) => t('m' + m)
 export const moodHint = (m: number) => t('h' + m)
 const fmt = (k: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang.value], o).format(parse(k))
@@ -76,4 +90,4 @@ export const monthShort = (m: string) => (lang.value === 'en' ? fmt(m + '-01', {
 export const year = (m: string) => (lang.value === 'zh' ? `${m.slice(0, 4)} 年` : lang.value === 'ja' ? `${m.slice(0, 4)}年` : m.slice(0, 4))
 export const yearMonth = (m: string) => (lang.value === 'en' ? `${monthName(m)} ${year(m)}` : lang.value === 'zh' ? `${year(m)} ${monthName(m)}` : year(m) + monthName(m))
 export const when = (ms: number) => new Intl.DateTimeFormat(LOCALE[lang.value], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(ms)
-export const _M = M
+export const _M = M, _I = I

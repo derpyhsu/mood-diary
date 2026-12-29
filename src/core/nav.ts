@@ -11,6 +11,7 @@ export function replace(p: Omit<Page, 'id'>) { nav.stack.splice(-1, 1, { ...p, i
 // 面板打開時登記關閉動作，返回鍵先關最上層。
 const layers: (() => void)[] = []
 export function layer(close: () => void) { layers.push(close); return () => { const i = layers.indexOf(close); if (i >= 0) layers.splice(i, 1) } }
+export const canPop = () => layers.length > 0 || nav.stack.length > 0
 export function back() {
   if (layers.length) { layers[layers.length - 1](); return true }
   if (nav.stack.length) { pop(); return true }

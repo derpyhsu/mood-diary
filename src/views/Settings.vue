@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import Icon from '../ui/Icon.vue'
 import Sheet from '../ui/Sheet.vue'
 import { state, askNotify, reschedule, exportAs, importFrom, backup } from '../core/store'
-import { canLock, verify } from '../core/lock'
+import { canLock, verify, during } from '../core/lock'
+import { platform } from '../core/platform'
 import { pop, say } from '../core/nav'
 import { t, when, setting, lang } from '../core/i18n'
 const s = state.settings, sheet = ref(''), file = ref<HTMLInputElement>()
@@ -14,7 +15,7 @@ const at = computed(() => {
   if (!state.backupAt) return t('bNone')
   return t('bAt', { t: when(state.backupAt) })
 })
-async function remind() { if (!s.remind && !(await askNotify())) return say(t('needNotify')); s.remind = !s.remind; reschedule() }
+async function remind() { if (!s.remind && !(await (platform.ios ? during(askNotify) : askNotify()))) return say(t('needNotify')); s.remind = !s.remind; reschedule() }
 async function lockIt() {
   if (!s.lock && !(await canLock())) return say(t('needLock'))
   if (await verify(t(s.lock ? 'lockOff' : 'lockOn'))) s.lock = !s.lock
@@ -34,9 +35,9 @@ async function doImport(e: Event) {
     <section><h2>{{ t('gDaily') }}</h2><div class="box"><button role="switch" :aria-checked="s.remind" @click="remind"><span>{{ t('remind') }}</span><i class="sw" /></button>
       <label :class="{ off: !s.remind }"><span>{{ t('time') }}</span><input v-model="s.remindAt" type="time" required :disabled="!s.remind" @change="reschedule()"></label></div><p>{{ t('remindP') }}</p></section>
     <section><h2>{{ t('gLook') }}</h2><div class="box"><button @click="sheet = 'theme'"><span>{{ t('theme') }}</span><em>{{ t(THEME[s.theme]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'size'"><span>{{ t('size') }}</span><em>{{ t(SIZE[s.size]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'lang'"><span>{{ t('lang') }}</span><em>{{ s.lang === 'system' ? t('sys') : LANG[s.lang] }}</em><Icon n="next" :size="16" /></button></div></section>
-    <section><h2>{{ t('gKeep') }}</h2><div class="box"><button role="switch" :aria-checked="s.lock" @click="lockIt"><span>{{ t('lock') }}</span><i class="sw" /></button><button role="switch" :aria-checked="s.backup" @click="bk"><span>{{ t('backup') }}</span><i class="sw" /></button>
-      <button @click="sheet = 'out'"><span>{{ t('export') }}</span><Icon n="next" :size="16" /></button><button @click="file?.click()"><span>{{ t('restore') }}</span><Icon n="next" :size="16" /></button></div><p>{{ at }}</p><p>{{ t('bWhere') }}</p></section>
-    <section><h2>{{ t('gAbout') }}</h2><div class="box"><a :href="`https://derpystudio.github.io/mood-diary/privacy.html?lang=${lang}`" target="_blank" rel="noopener"><span>{{ t('privacy') }}</span><Icon n="next" :size="16" /></a></div></section>
+    <section><h2>{{ t('gKeep') }}</h2><div class="box"><button role="switch" :aria-checked="s.lock" @click="lockIt"><span>{{ t('lock') }}</span><i class="sw" /></button><button v-if="!platform.ios" role="switch" :aria-checked="s.backup" @click="bk"><span>{{ t('backup') }}</span><i class="sw" /></button>
+      <button @click="sheet = 'out'"><span>{{ t('export') }}</span><Icon n="next" :size="16" /></button><button @click="file?.click()"><span>{{ t('restore') }}</span><Icon n="next" :size="16" /></button></div><p v-if="!platform.ios">{{ at }}</p><p>{{ t('bWhere') }}</p></section>
+    <section><h2>{{ t('gAbout') }}</h2><div class="box"><a :href="`https://derpystudio.github.io/mood-diary/privacy${platform.ios ? '-ios' : ''}.html?lang=${lang}`" target="_blank" rel="noopener"><span>{{ t('privacy') }}</span><Icon n="next" :size="16" /></a></div></section>
     <input ref="file" type="file" accept=".json,application/json" hidden @change="doImport">
     <Sheet :open="sheet === 'theme'" :title="t('theme')" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in THEME" :key="k" role="radio" :aria-checked="s.theme === k" :class="{ on: s.theme === k }" @click="s.theme = k; sheet = ''">{{ t(n) }}</button></div></Sheet>
     <Sheet :open="sheet === 'size'" :title="t('size')" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in SIZE" :key="k" role="radio" :aria-checked="s.size === k" :class="{ on: s.size === k }" @click="s.size = k; sheet = ''">{{ t(n) }}</button></div></Sheet>

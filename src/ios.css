@@ -1,0 +1,21 @@
+/* 只在 iPhone 生效（html.ios 由 core/ios.ts 加上），Android 和瀏覽器不會套用 */
+
+/* 啟動畫面、上鎖畫面以外，網頁底色跟著主題走（原生端用它墊在鍵盤後面） */
+html.ios:not(:has(.splash)) { background: var(--bg); }
+
+/* 用手指點的時候不畫聚焦框：Safari 會幫程式移過去的焦點也畫一圈。接實體鍵盤、按 Tab 時照樣畫 */
+html.ios.touch :is(button, a, [tabindex]):focus-visible { outline: none; }
+
+/* 字級只照 App 的設定，不讓 Safari 自己放大部分文字 */
+html.ios { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 左右的安全區：iPhone Duo 的鏡頭和系統列在側邊，左右常常不一樣寬。一般 iPhone 直著拿都是 0 */
+html.ios { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+html.ios .page { padding-left: var(--sl); padding-right: var(--sr); }
+html.ios main nav { padding-left: calc(16px + var(--sl)); padding-right: calc(16px + var(--sr)); }
+html.ios .box[role="dialog"] { padding-left: calc(24px + var(--sl)); padding-right: calc(24px + var(--sr)); }
+html.ios :is(.live, .splash .ul) { left: calc(24px + var(--sl)); right: calc(24px + var(--sr)); }
+html.ios .fail { left: calc(16px + var(--sl)); right: calc(16px + var(--sr)); }
+
+/* 鍵盤出來、畫面變矮時，面板頂端不要鑽到動態島底下 */
+html.ios .box[role="dialog"] { max-height: min(85%, calc(100% - var(--top) - 8px)); }

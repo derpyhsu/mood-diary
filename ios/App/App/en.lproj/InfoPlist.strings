@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Mood Diary";
+"NSPhotoLibraryUsageDescription" = "Show the photos you add to your diary. The originals are never changed or uploaded.";
+"NSFaceIDUsageDescription" = "Make sure it’s you before opening your diary.";

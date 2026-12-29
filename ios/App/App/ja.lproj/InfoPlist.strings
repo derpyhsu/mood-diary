@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "こころ日記";
+"NSPhotoLibraryUsageDescription" = "日記に入れた写真を表示するために使います。元の写真を変更したり、アップロードしたりしません。";
+"NSFaceIDUsageDescription" = "日記をひらく前に、ご本人か確認します。";

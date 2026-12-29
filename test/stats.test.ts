@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { headline, compareLine, pair, merge, clean, counts } from '../src/core/stats.ts'
-import { _M } from '../src/core/i18n.ts'
+import { _M, _I } from '../src/core/i18n.ts'
 import { todayKey, shiftMonth, daysIn, span } from '../src/core/days.ts'
 test('凌晨四點前算前一天', () => {
   assert.equal(todayKey(new Date(2027, 0, 1, 1, 30)), '2026-12-31')
@@ -36,6 +36,16 @@ test('匯入只補較新的，壞資料丟掉', () => {
 test('照片紀錄留得住，來路不明的丟掉', () => {
   const r = clean({ entries: { '2026-12-01': { m: 5, t: '', u: 1, p: [{ id: 'content://media/external/images/media/7', d: 1, n: 'a.jpg', s: 2 }, { id: 'https://x/y.jpg' }, null] } } })
   assert.deepEqual(r['2026-12-01'].p, [{ id: 'content://media/external/images/media/7', d: 1, n: 'a.jpg', s: 2 }])
+})
+test('iPhone 的照片紀錄重開後還在', () => {
+  const p = [{ id: 'ph://B84E8479-475C-4727-A4A4-B77AA9980897/L0/001', d: 1, n: 'IMG_1.HEIC', s: 0 }]
+  assert.deepEqual(clean({ entries: { '2026-12-01': { m: 5, t: '', u: 1, p } } })['2026-12-01'].p, p)
+})
+test('iPhone 版的文案三語都有，不提 Android 的東西', () => {
+  for (const k in _I) { assert.ok(_M[k], k); assert.equal(_I[k].length, 3, k) }
+  const shown = { ..._M, ..._I } as Record<string, any[]>
+  // 自動備份那幾句在 iPhone 版整個不顯示
+  for (const k in shown) if (!['backup', 'bOff', 'bFail', 'bNone', 'bAt'].includes(k)) for (const v of shown[k]) { const x = typeof v === 'function' ? v({ m: 'M', d: 'D', n: 2, pm: 'P', a: 'A', b: 'B', x: 1, y: 2, t: 'T' }) : v; assert.ok(x && !/undefined|Android|Google|Play|MoodDiary|指紋|gallery/i.test(x), `${k}: ${x}`) }
 })
 test('當天照片從凌晨四點算到隔天四點', () => {
   const s = span('2026-12-31')

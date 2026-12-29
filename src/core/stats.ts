@@ -1,5 +1,6 @@
 import type { Mood } from './moods.ts'
 /** 相簿裡的一張：id 是相簿位置，d 拍攝時間、n 檔名、s 大小用來在換手機後找回同一張。 */
+// Android 是 content://…，iPhone 是 ph://…。換到另一種手機就對不回來，只是不顯示，紀錄留著。
 export interface Photo { id: string; d: number; n: string; s: number }
 export interface Entry { m: Mood; t: string; u: number; p?: Photo[] }
 /** 文案交給 i18n：只回傳要說哪一句。 */
@@ -54,7 +55,7 @@ export function clean(x: unknown): Entries {
     const v = src[k]
     if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && [1, 2, 3, 4, 5].includes(v.m)) {
       out[k] = { m: v.m, t: typeof v.t === 'string' ? v.t : '', u: Number(v.u) || 0 }
-      const p = Array.isArray(v.p) ? v.p.filter((x: any) => typeof x?.id === 'string' && x.id.startsWith('content://')).map((x: any) => ({ id: x.id, d: Number(x.d) || 0, n: String(x.n ?? ''), s: Number(x.s) || 0 })) : []
+      const p = Array.isArray(v.p) ? v.p.filter((x: any) => typeof x?.id === 'string' && /^(content|ph):\/\//.test(x.id)).map((x: any) => ({ id: x.id, d: Number(x.d) || 0, n: String(x.n ?? ''), s: Number(x.s) || 0 })) : []
       if (p.length) out[k].p = p
     }
   }

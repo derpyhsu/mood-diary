@@ -9,6 +9,8 @@ import type { Mood } from './moods.ts'
 import { t, label, moodName, year, setting, type LangSetting } from './i18n.ts'
 
 export const native = Capacitor.isNativePlatform()
+// iPhone 放在 Library：不會出現在「檔案」App，iCloud 備份 iPhone 時會一起備份
+const ios = Capacitor.getPlatform() === 'ios', HOME = ios ? Directory.Library : Directory.Data
 const MAIN = 'diary.json', SPARE = 'diary.bak.json', FOLDER = 'MoodDiary', KEEP = 14
 const defaults = { theme: 'system' as 'system' | 'light' | 'dark', size: 'm' as 'm' | 'l' | 'xl', lock: false, remind: false, remindAt: '22:30', backup: true, lang: 'system' as LangSetting }
 export const state = reactive({ ready: false, broken: false, saveFailed: false, backupAt: 0, backupFailed: false, entries: {} as Entries, settings: { ...defaults } })
@@ -16,13 +18,13 @@ export const state = reactive({ ready: false, broken: false, saveFailed: false, 
 // ── 讀寫 ──
 async function read(name: string): Promise<string | null> {
   if (!native) return localStorage.getItem(name)
-  const { files } = await Filesystem.readdir({ path: '', directory: Directory.Data })
+  const { files } = await Filesystem.readdir({ path: '', directory: HOME })
   if (!files.some((f) => f.name === name)) return null
-  return (await Filesystem.readFile({ path: name, directory: Directory.Data, encoding: Encoding.UTF8 })).data as string
+  return (await Filesystem.readFile({ path: name, directory: HOME, encoding: Encoding.UTF8 })).data as string
 }
 async function write(name: string, data: string) {
   if (!native) return localStorage.setItem(name, data)
-  await Filesystem.writeFile({ path: name, directory: Directory.Data, data, encoding: Encoding.UTF8 })
+  await Filesystem.writeFile({ path: name, directory: HOME, data, encoding: Encoding.UTF8 })
 }
 const dump = () => JSON.stringify({ app: 'mood-diary', v: 2, backupAt: state.backupAt, settings: state.settings, entries: state.entries })
 
@@ -84,8 +86,9 @@ export function setPhotos(day: string, p: Photo[]) {
 export function remove(day: string) { delete state.entries[day]; return save() }
 
 // ── 每天一份備份，放在手機的「文件／心情日記」，移除 App 也還在 ──
+// iPhone 不做：刪掉 App 時備份也會一起不見，放在看得到的地方又會繞過 App 鎖；靠 iCloud 備份和手動匯出
 export async function backup() {
-  if (!native || !state.settings.backup || state.broken || !Object.keys(state.entries).length) return
+  if (!native || ios || !state.settings.backup || state.broken || !Object.keys(state.entries).length) return
   const put = (path: string) => Filesystem.writeFile({ path, directory: Directory.Documents, data: dump(), encoding: Encoding.UTF8, recursive: true })
   const base = `${FOLDER}/mood-diary-${key(new Date())}`
   try {

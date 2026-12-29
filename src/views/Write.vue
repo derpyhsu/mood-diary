@@ -31,10 +31,12 @@ async function addPhotos() {
   const old = e.value?.p ?? []
   if (old.length >= MAX) return say(tr('pMax', { n: MAX }))
   try {
-    const got = (await pickPhotos()).filter((g) => !old.some((o) => o.id === g.id))
+    const { photos, none } = await pickPhotos()
+    if (none) return say(tr('pNone'))
+    const got = photos.filter((g) => !old.some((o) => o.id === g.id))
     if (got.length) await setPhotos(props.day, [...old, ...got].slice(0, MAX))
     if (old.length + got.length > MAX) say(tr('pMax', { n: MAX }))
-  } catch { say(tr('pFail')) }
+  } catch (x: any) { say(tr(x?.code === 'DENIED' ? 'pDenied' : 'pFail')) }
 }
 </script>
 <template>
