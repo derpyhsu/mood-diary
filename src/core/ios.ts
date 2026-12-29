@@ -21,6 +21,10 @@ export function installIos() {
   ;(window as any).__nativeBack = () => !lock.on && !lock.cover && canPop() && back()
   // 離開 App 的瞬間系統會拍一張縮圖給「App 切換畫面」用；網頁來不及遮，交給原生端蓋
   watch(() => state.settings.lock, (on) => { DeviceLock.arm({ on }).catch(() => {}) }, { immediate: true })
+  // 打字時收起次要的區塊（見 ios.css）。收鍵盤後晚一點才放回來：馬上放的話，正要按的按鈕會被推走、按空
+  let restore: ReturnType<typeof setTimeout>
+  document.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).matches('textarea')) { clearTimeout(restore); root.add('typing') } })
+  document.addEventListener('focusout', (e) => { if ((e.target as HTMLElement).matches('textarea')) { clearTimeout(restore); restore = setTimeout(() => root.remove('typing'), 350) } })
   // 按完按鈕，Safari 會自己把焦點塞給輸入框（關面板時鍵盤閃一下）。不是使用者點的就退掉
   let pressed = -1e9
   document.addEventListener('click', (e) => { if ((e.target as Element).closest('button, a')) pressed = e.timeStamp }, true)

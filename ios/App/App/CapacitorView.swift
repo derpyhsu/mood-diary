@@ -39,6 +39,15 @@ final class RootViewController: UIViewController {
         page.didMove(toParent: self)
     }
 
+    /// iPhone Duo 收合、展開：先收鍵盤，不然新舊兩個螢幕的鍵盤位置會混在一起算
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        page.webView?.endEditing(true)
+        // 只收鍵盤的話，網頁還以為在打字，收起來的刪除鈕不會回來
+        page.webView?.evaluateJavaScript("document.activeElement && document.activeElement.blur()")
+        inset = 0
+        super.viewWillTransition(to: size, with: coordinator)
+    }
+
     override var childForStatusBarStyle: UIViewController? { page }
     override var childForStatusBarHidden: UIViewController? { page }
     override var childForHomeIndicatorAutoHidden: UIViewController? { page }

@@ -12,6 +12,7 @@ class MainViewController: CAPBridgeViewController, UIGestureRecognizerDelegate {
     }()
 
     private var pageColor: NSKeyValueObservation?
+    private var pinned: NSKeyValueObservation?
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
@@ -24,7 +25,13 @@ class MainViewController: CAPBridgeViewController, UIGestureRecognizerDelegate {
                 for v in [w, w.scrollView, w.superview, w.window] { v?.backgroundColor = w.underPageBackgroundColor }
             }
         }
+        // 點進被鍵盤擋住的文字時，iOS 會自己把整頁往上推，上面的按鈕就不見了。
+        // 我們已經把網頁縮短，各頁也都在自己裡面捲動，所以最外層一律釘在原位
+        pinned = webView?.scrollView.observe(\.contentOffset) { s, _ in
+            if s.contentOffset != .zero { s.contentOffset = .zero }
+        }
         let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(onKeyboard(_:)), name: UIResponder.keyboardWillShowNotification, object: nil)
         center.addObserver(self, selector: #selector(onKeyboard(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         center.addObserver(self, selector: #selector(onKeyboard(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
         center.addObserver(self, selector: #selector(onKeyboardShown(_:)), name: UIResponder.keyboardDidShowNotification, object: nil)
@@ -32,17 +39,22 @@ class MainViewController: CAPBridgeViewController, UIGestureRecognizerDelegate {
 
     /// 鍵盤出現時把網頁縮短（和 Android 一樣）。不縮的話 iOS 會把整頁往上推，內容疊到狀態列下面
     @objc private func onKeyboard(_ note: Notification) {
-        guard let host = parent?.view, let top = keyboardTop(note, in: host) else { return }
-        let covered = note.name == UIResponder.keyboardWillHideNotification ? 0 : max(0, host.bounds.maxY - top)
+        if note.name == UIResponder.keyboardWillShowNotification { keyboardUp = true }
+        if note.name == UIResponder.keyboardWillHideNotification { keyboardUp = false }
+        // iPhone Duo 展開、收合時，鍵盤沒開也會用舊螢幕的尺寸報一次位置，照著算會空一大塊
+        guard keyboardUp, let host = parent?.view, let top = keyboardTop(note, in: host) else { return shrink(0) }
+        let covered = max(0, host.bounds.maxY - top)
         shrink(covered > 0 ? covered + barExtra : 0)
     }
+
+    private var keyboardUp = false
 
     /// 鍵盤上方那條「⌃ ⌄ ✓」：新版 iOS 改成浮在鍵盤外面，不算在鍵盤高度裡，會蓋住最後一行字。
     /// 鍵盤停好後量它實際多蓋了多少，下次一開始就留好；接實體鍵盤時只有這一條，也一樣要留
     private var barExtra: CGFloat = 0
 
     @objc private func onKeyboardShown(_ note: Notification) {
-        guard let webView, let host = parent?.view, let top = keyboardTop(note, in: host),
+        guard keyboardUp, let webView, let host = parent?.view, let top = keyboardTop(note, in: host),
               let bar = webView.scrollView.subviews.lazy.compactMap({ $0.inputAccessoryView }).first, bar.window != nil else { return }
         let barTop = host.convert(bar.convert(bar.bounds, to: nil), from: nil).minY
         barExtra = min(80, max(0, top - barTop))
