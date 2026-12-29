@@ -62,9 +62,20 @@ class GalleryPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate
 
     private func showLimited(_ call: CAPPluginCall) {
         guard let host = bridge?.viewController else { return call.reject("Busy", "FAILED") }
+        let before = Set(Self.allowed())
         PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: host) { added in
-            if added.isEmpty { call.resolve(["photos": [], "none": true]) } else { self.finish(call, added) }
+            self.queue.async { self.settle(call, before, added) }
         }
+    }
+
+    /// 剛勾的照片，系統要過一下才真的開放給 App 讀；馬上去問會說沒有這張。等它出現，最多約 2 秒
+    private func settle(_ call: CAPPluginCall, _ before: Set<String>, _ added: [String], _ tries: Int = 0) {
+        let fresh = Self.allowed().filter { !before.contains($0) }
+        let ready = added.isEmpty ? !fresh.isEmpty : Set(added).isSubset(of: fresh)
+        if !ready && tries < (added.isEmpty ? 3 : 10) {
+            return queue.asyncAfter(deadline: .now() + 0.2) { self.settle(call, before, added, tries + 1) }
+        }
+        if fresh.isEmpty { call.resolve(["photos": [], "none": true]) } else { finish(call, fresh) }
     }
 
     private static func allowed() -> [String] {

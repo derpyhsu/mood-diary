@@ -19,3 +19,15 @@ html.ios .fail { left: calc(16px + var(--sl)); right: calc(16px + var(--sr)); }
 
 /* 鍵盤出來、畫面變矮時，面板頂端不要鑽到動態島底下 */
 html.ios .box[role="dialog"] { max-height: min(85%, calc(100% - var(--top) - 8px)); }
+
+/* 打字時鍵盤上面還有一條系統工具列，寫字的地方只剩兩三行；先收起底部那排，收鍵盤就回來 */
+html.ios .w:has(textarea:focus) footer { display: none; }
+
+/* 會捲動的頁面，頂端固定留一塊底色，內容才不會和時間、動態島疊在一起 */
+html.ios :is(.s, .d, .ov, .c).page::before { content: ''; position: sticky; top: calc(-1 * var(--top)); z-index: 3; flex: none; height: var(--top); margin-top: calc(-1 * var(--top)); background: var(--bg); }
+html.ios .c.page::before { background: inherit; }
+
+/* 寫日記頁的白色區塊要鋪到邊，只讓內容避開兩側（Duo） */
+html.ios .w.page { padding-left: 0; padding-right: 0; }
+html.ios .w > :is(header, .ask) { margin-left: var(--sl); margin-right: var(--sr); }
+html.ios .w > .sheet { padding-left: var(--sl); padding-right: var(--sr); }

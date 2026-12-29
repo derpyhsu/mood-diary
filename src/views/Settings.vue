@@ -16,6 +16,8 @@ const at = computed(() => {
   return t('bAt', { t: when(state.backupAt) })
 })
 async function remind() { if (!s.remind && !(await (platform.ios ? during(askNotify) : askNotify()))) return say(t('needNotify')); s.remind = !s.remind; reschedule() }
+// iPhone 的時間滾輪有「重置」，按了會變空白
+function timeSet() { if (!s.remindAt) s.remindAt = '22:30'; reschedule() }
 async function lockIt() {
   if (!s.lock && !(await canLock())) return say(t('needLock'))
   if (await verify(t(s.lock ? 'lockOff' : 'lockOn'))) s.lock = !s.lock
@@ -33,7 +35,7 @@ async function doImport(e: Event) {
   <div class="page s">
     <div><button class="backbtn top" @click="pop"><Icon n="back" :size="20" />{{ t('back') }}</button></div><h1 class="h1">{{ t('settings') }}</h1>
     <section><h2>{{ t('gDaily') }}</h2><div class="box"><button role="switch" :aria-checked="s.remind" @click="remind"><span>{{ t('remind') }}</span><i class="sw" /></button>
-      <label :class="{ off: !s.remind }"><span>{{ t('time') }}</span><input v-model="s.remindAt" type="time" required :disabled="!s.remind" @change="reschedule()"></label></div><p>{{ t('remindP') }}</p></section>
+      <label :class="{ off: !s.remind }"><span>{{ t('time') }}</span><input v-model="s.remindAt" type="time" required :disabled="!s.remind" @change="timeSet"></label></div><p>{{ t('remindP') }}</p></section>
     <section><h2>{{ t('gLook') }}</h2><div class="box"><button @click="sheet = 'theme'"><span>{{ t('theme') }}</span><em>{{ t(THEME[s.theme]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'size'"><span>{{ t('size') }}</span><em>{{ t(SIZE[s.size]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'lang'"><span>{{ t('lang') }}</span><em>{{ s.lang === 'system' ? t('sys') : LANG[s.lang] }}</em><Icon n="next" :size="16" /></button></div></section>
     <section><h2>{{ t('gKeep') }}</h2><div class="box"><button role="switch" :aria-checked="s.lock" @click="lockIt"><span>{{ t('lock') }}</span><i class="sw" /></button><button v-if="!platform.ios" role="switch" :aria-checked="s.backup" @click="bk"><span>{{ t('backup') }}</span><i class="sw" /></button>
       <button @click="sheet = 'out'"><span>{{ t('export') }}</span><Icon n="next" :size="16" /></button><button @click="file?.click()"><span>{{ t('restore') }}</span><Icon n="next" :size="16" /></button></div><p v-if="!platform.ios">{{ at }}</p><p>{{ t('bWhere') }}</p></section>

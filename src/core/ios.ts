@@ -2,11 +2,13 @@
  * 只有 iPhone 需要的調整，Android 和瀏覽器完全不受影響。
  * 鍵盤縮放、左滑返回的手勢在原生端（ios/App/App/MainViewController.swift）。
  */
+import { watch } from 'vue'
 import { Capacitor } from '@capacitor/core'
 import '../ios.css'
 import { platform } from './platform'
 import { back, canPop } from './nav'
-import { lock } from './lock'
+import { DeviceLock, lock } from './lock'
+import { state } from './store'
 
 export function installIos() {
   if (Capacitor.getPlatform() !== 'ios') return
@@ -17,6 +19,8 @@ export function installIos() {
   window.addEventListener('keydown', (e) => { if (e.key === 'Tab') root.remove('touch') }, true)
   // 左邊緣右滑：關面板、回上一頁。在三個分頁上不動作，iPhone 沒有滑一下換分頁的習慣
   ;(window as any).__nativeBack = () => !lock.on && !lock.cover && canPop() && back()
+  // 離開 App 的瞬間系統會拍一張縮圖給「App 切換畫面」用；網頁來不及遮，交給原生端蓋
+  watch(() => state.settings.lock, (on) => { DeviceLock.arm({ on }).catch(() => {}) }, { immediate: true })
   // 按完按鈕，Safari 會自己把焦點塞給輸入框（關面板時鍵盤閃一下）。不是使用者點的就退掉
   let pressed = -1e9
   document.addEventListener('click', (e) => { if ((e.target as Element).closest('button, a')) pressed = e.timeStamp }, true)

@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 import { registerPlugin } from '@capacitor/core'
 import { native, state } from './store.ts'
 import { t } from './i18n.ts'
-const DeviceLock = registerPlugin<{ isSecure(): Promise<{ secure: boolean }>; verify(o: { title: string; reason: string }): Promise<void> }>('DeviceLock')
+export const DeviceLock = registerPlugin<{ /** 只有 iPhone 有：離開 App 時由系統端蓋住畫面 */ arm(o: { on: boolean }): Promise<void>; isSecure(): Promise<{ secure: boolean }>; verify(o: { title: string; reason: string }): Promise<void> }>('DeviceLock')
 export const lock = reactive({ on: false, cover: false, busy: false })
 export async function verify(reason: string) {
   if (!native) return true
