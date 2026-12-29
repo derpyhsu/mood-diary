@@ -89,7 +89,7 @@ def look(tag):
 
 def openwrite(): js("document.querySelector('.act .primary').click()"); time.sleep(3)
 
-subprocess.run(['adb', 'install', 'old.apk'], check=True); start(); shot('0-start')
+subprocess.run(['adb', 'uninstall', P], capture_output=True); subprocess.run(['adb', 'install', 'old.apk'], check=True); start(); shot('0-start')
 js("document.querySelectorAll('.pick button')[3].click()"); time.sleep(1); openwrite()
 js("document.querySelector('.bar').click()"); time.sleep(7); shot('1-picker')
 ph = []

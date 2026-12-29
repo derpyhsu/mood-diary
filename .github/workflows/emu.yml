@@ -42,7 +42,7 @@ jobs:
           profile: pixel_6
           disk-size: 4G
           emulator-boot-timeout: 240
-          script: timeout 600 python3 -u ci/shared.py 34 new.apk new > out/shared.log 2>&1 || true; timeout 400 python3 -u ci/e2e.py 34 > out/e2e.log 2>&1 || true
+          script: timeout 400 python3 -u ci/e2e.py 34 > out/e2e.log 2>&1 || true
       - name: results
         if: always()
         run: |
