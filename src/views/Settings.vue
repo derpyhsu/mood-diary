@@ -2,12 +2,18 @@
 import { computed, ref } from 'vue'
 import Icon from '../ui/Icon.vue'
 import Sheet from '../ui/Sheet.vue'
-import { state, askNotify, reschedule, exportAs, importFrom, backup } from '../core/store'
+import { native, state, askNotify, reschedule, exportAs, importFrom, backup } from '../core/store'
 import { canLock, verify, during } from '../core/lock'
 import { platform } from '../core/platform'
 import { regain } from '../core/photos'
+import { check } from '../core/update'
 import { pop, say } from '../core/nav'
 import { t, when, setting, lang } from '../core/i18n'
+import { App as Cap } from '@capacitor/app'
+import { version } from '../../package.json'
+const build = ref(''), asking = ref(false)
+if (native) Cap.getInfo().then((i) => (build.value = ` (${i.build})`)).catch(() => {})
+async function ask() { asking.value = true; const r = await check(); asking.value = false; if (r !== 'shown') say(t(r === 'latest' ? 'upLatest' : 'upFail')) }
 const s = state.settings, sheet = ref(''), file = ref<HTMLInputElement>()
 const THEME = { system: 'sys', light: 'light', dark: 'dark' }, SIZE = { m: 'szm', l: 'szl', xl: 'szxl' }, LANG = { zh: '繁體中文', en: 'English', ja: '日本語' }
 const at = computed(() => {
@@ -40,7 +46,8 @@ async function doImport(e: Event) {
     <section><h2>{{ t('gLook') }}</h2><div class="box"><button @click="sheet = 'theme'"><span>{{ t('theme') }}</span><em>{{ t(THEME[s.theme]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'size'"><span>{{ t('size') }}</span><em>{{ t(SIZE[s.size]) }}</em><Icon n="next" :size="16" /></button><button @click="sheet = 'lang'"><span>{{ t('lang') }}</span><em>{{ s.lang === 'system' ? t('sys') : LANG[s.lang] }}</em><Icon n="next" :size="16" /></button></div></section>
     <section><h2>{{ t('gKeep') }}</h2><div class="box"><button role="switch" :aria-checked="s.lock" @click="lockIt"><span>{{ t('lock') }}</span><i class="sw" /></button><button v-if="!platform.ios" role="switch" :aria-checked="s.backup" @click="bk"><span>{{ t('backup') }}</span><i class="sw" /></button>
       <button @click="sheet = 'out'"><span>{{ t('export') }}</span><Icon n="next" :size="16" /></button><button @click="file?.click()"><span>{{ t('restore') }}</span><Icon n="next" :size="16" /></button></div><p v-if="!platform.ios">{{ at }}</p><p>{{ t('bWhere') }}</p></section>
-    <section><h2>{{ t('gAbout') }}</h2><div class="box"><a :href="`https://derpystudio.github.io/mood-diary/privacy${platform.ios ? '-ios' : ''}.html?lang=${lang}`" target="_blank" rel="noopener"><span>{{ t('privacy') }}</span><Icon n="next" :size="16" /></a></div></section>
+    <section><h2>{{ t('gAbout') }}</h2><div class="box"><a :href="`https://derpystudio.github.io/mood-diary/privacy${platform.ios ? '-ios' : ''}.html?lang=${lang}`" target="_blank" rel="noopener"><span>{{ t('privacy') }}</span><Icon n="next" :size="16" /></a>
+      <div><span>{{ t('version') }}</span><em>{{ version }}{{ build }}</em></div><button :disabled="asking" @click="ask"><span>{{ t('upCheck') }}</span><em v-if="asking">{{ t('upNow') }}</em><Icon v-else n="next" :size="16" /></button></div></section>
     <input ref="file" type="file" accept=".json,application/json" hidden @change="doImport">
     <Sheet :open="sheet === 'theme'" :title="t('theme')" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in THEME" :key="k" role="radio" :aria-checked="s.theme === k" :class="{ on: s.theme === k }" @click="s.theme = k; sheet = ''">{{ t(n) }}</button></div></Sheet>
     <Sheet :open="sheet === 'size'" :title="t('size')" @close="sheet = ''"><div class="opts" role="radiogroup"><button v-for="(n, k) in SIZE" :key="k" role="radio" :aria-checked="s.size === k" :class="{ on: s.size === k }" @click="s.size = k; sheet = ''">{{ t(n) }}</button></div></Sheet>

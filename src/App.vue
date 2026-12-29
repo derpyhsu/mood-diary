@@ -18,6 +18,8 @@ import { t, lang } from './core/i18n'
 import Settings from './views/Settings.vue'
 import Icon from './ui/Icon.vue'
 import Heart from './ui/Heart.vue'
+import Sheet from './ui/Sheet.vue'
+import { update, autoCheck, accept } from './core/update'
 const today = ref(todayKey()), splash = ref(true), sys = matchMedia('(prefers-color-scheme: dark)'), sysDark = ref(sys.matches)
 const dark = computed(() => (state.settings.theme === 'system' ? sysDark.value : state.settings.theme === 'dark'))
 const covered = computed(() => splash.value || lock.on || lock.cover)
@@ -50,6 +52,11 @@ onMounted(async () => {
     Cap.addListener('appStateChange', ({ isActive }) => { onActive(isActive); if (isActive) { tick(); reschedule(); refresh() } })
   }
 })
+// 等開場動畫和解鎖都過了才檢查新版；正在別頁（例如寫日記）就等回來再跳
+const once = watch(covered, (c) => { if (!c) { once(); autoCheck() } })
+const asking = computed(() => !!update.ask && !covered.value && (!nav.stack.length || nav.stack[nav.stack.length - 1].name === 'settings'))
+const kind = ref<'new' | 'ready'>('new')
+watch(() => update.ask, (a) => { if (a) kind.value = a }) // 收起來的動畫途中字不要變
 async function restore(e: Event) {
   const f = (e.target as HTMLInputElement).files?.[0]
   if (!f) return
@@ -73,6 +80,7 @@ const bg = computed(() => { const e = state.entries[today.value]; return nav.tab
     </template>
     <div v-else-if="state.broken" class="page broken"><h1 class="h1">{{ t('broken') }}</h1><p>{{ t('brokenP') }}</p><label class="primary restore">{{ t('pickBackup') }}<input type="file" accept=".json,application/json" @change="restore"></label></div>
   </div>
+  <Sheet :open="asking" :title="t(kind === 'ready' ? 'upReady' : 'upNew')" @close="update.ask = ''"><p class="sub">{{ t(kind === 'ready' ? 'upReadyP' : 'upNewP') }}</p><button class="primary" @click="accept().catch(() => say(t('upFail')))">{{ t(kind === 'ready' ? 'upRestart' : 'upGo') }}</button><button class="plain" @click="update.ask = ''">{{ t('upLater') }}</button></Sheet>
   <div class="live" aria-live="polite"><Transition name="fade"><div v-if="toast" class="toast">{{ toast }}</div></Transition></div>
   <Transition name="fade"><div v-if="covered" class="splash"><Heart :size="280" :draw="splash" /><h1>{{ t('app') }}</h1><button v-if="lock.on && !splash" class="primary ul" @click="unlock">{{ t('unlock') }}</button></div></Transition>
 </template>

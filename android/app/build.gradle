@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 apply plugin: 'com.android.application'
@@ -17,7 +18,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // 2026-01-01 起算的分鐘數：新版一定能蓋過舊版
         versionCode((int) (System.currentTimeMillis().intdiv(60_000L) - 29_453_760L))
-        versionName "1.0.2"
+        // 版本號只寫在 package.json，設定頁和商店都跟著它
+        versionName new JsonSlurper().parse(rootProject.file('../package.json')).version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -71,6 +73,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'com.google.android.play:app-update:2.1.0'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

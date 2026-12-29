@@ -18,6 +18,7 @@ class MainViewController: CAPBridgeViewController, UIGestureRecognizerDelegate {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(DeviceLockPlugin())
         bridge?.registerPluginInstance(GalleryPlugin())
+        bridge?.registerPluginInstance(AppUpdatePlugin())
         webView?.addGestureRecognizer(edgeBack)
         // 鍵盤升降時網頁還沒畫到的地方會露出底色；跟著畫面走，才不會閃一塊別的顏色
         pageColor = webView?.observe(\.underPageBackgroundColor, options: [.initial, .new]) { w, _ in

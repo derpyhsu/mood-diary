@@ -60,6 +60,10 @@ const M: Record<string, [V, V, V]> = {
   pDenied: ['要先到手機的「設定」，讓心情日記看得到照片', 'Allow photo access in your phone’s Settings first', '先に端末の「設定」で写真へのアクセスを許可してください'],
   pNone: ['沒有挑到新的照片', 'No new photos picked', '新しい写真は選ばれていません'],
   pRemove: ['拿掉這張', 'Remove', 'この写真を外す'], pRemoved: ['拿掉了，相簿裡的還在', 'Removed here. It’s still in your gallery.', '外しました。アルバムには残っています'], pOpen: [(p) => `第 ${p.n} 張照片`, (p) => `Photo ${p.n}`, (p) => `写真 ${p.n}`], pMax: [(p) => `一天最多 ${p.n} 張`, (p) => `Up to ${p.n} a day`, (p) => `1日${p.n}枚までです`],
+  version: ['版本', 'Version', 'バージョン'], upCheck: ['檢查更新', 'Check for updates', 'アップデートを確認'], upNow: ['查詢中…', 'Checking…', '確認中…'],
+  upLatest: ['已經是最新的了', 'You’re up to date', '最新の状態です'], upFail: ['現在查不到，晚點再試試', 'Couldn’t check. Try again later.', '今は確認できません。あとで試してください'],
+  upNew: ['有新版可以換了', 'A new version is here', '新しいバージョンがあります'], upNewP: ['換成新版，寫過的日記都還在。', 'Your diary stays just as it is.', 'アップデートしても、日記はそのまま残ります。'], upGo: ['去更新', 'Update', 'アップデート'], upLater: ['先不用', 'Not now', 'あとで'],
+  upReady: ['新版下載好了', 'The new version is ready', '新しいバージョンの準備ができました'], upReadyP: ['重新打開就會換成新版，日記都還在。', 'Reopen the app to switch. Your diary stays just as it is.', '開き直すと新しくなります。日記はそのままです。'], upRestart: ['現在重開', 'Reopen now', '今すぐ開き直す'],
 }
 // iPhone 版說法不同的地方：沒有「文件／MoodDiary」的備份，鎖是 Face ID 或密碼，照片要相簿權限
 const I: typeof M = {
