@@ -89,7 +89,7 @@ def look(tag):
 
 def openwrite(): js("document.querySelector('.act .primary').click()"); time.sleep(3)
 
-subprocess.run(['adb', 'uninstall', P], capture_output=True); subprocess.run(['adb', 'install', 'old.apk'], check=True); start(); shot('0-start')
+sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); subprocess.run(['adb', 'uninstall', P], capture_output=True); subprocess.run(['adb', 'install', 'old.apk'], check=True); start(); shot('0-start')
 js("document.querySelectorAll('.pick button')[3].click()"); time.sleep(1); openwrite()
 js("document.querySelector('.bar').click()"); time.sleep(7); shot('1-picker')
 ph = []
@@ -108,3 +108,10 @@ js("[...document.querySelectorAll('.backbtn')].pop().click()"); time.sleep(1)
 js("[...document.querySelectorAll('nav button')].pop().click()"); time.sleep(4); print('new diary', js(INFO)); shot('new-diary')
 print(sh('run-as', P, 'ls', '-la', 'cache/photos', 'cache/thumbs'))
 js("[...document.querySelectorAll('nav button')][0].click()"); sh('cmd', 'uimode', 'night', 'yes'); time.sleep(4); shot('new-night')
+
+# 打字：鍵盤出來時「返回」「存起來」和文字框都看得到
+sh('cmd', 'uimode', 'night', 'no'); time.sleep(3); openwrite(); shot('kb0')
+x = js("(()=>{const r=document.querySelector('textarea').getBoundingClientRect();return [(r.x+80)*devicePixelRatio,(r.y+40)*devicePixelRatio]})()")
+sh('input', 'tap', str(int(x[0])), str(int(x[1]))); time.sleep(5); sh('input', 'text', 'hello'); time.sleep(1); shot('kb1')
+print('keyboard', js("JSON.stringify([innerHeight, document.querySelector('.w .primary, .w button:last-child')?.getBoundingClientRect().top, document.documentElement.className, document.querySelector('textarea').value])"), 'mInputShown=true' in sh('dumpsys', 'input_method'))
+print('crash', 'FATAL EXCEPTION' in subprocess.run(['adb', 'logcat', '-d', '-b', 'crash'], capture_output=True).stdout.decode(errors='ignore'))
