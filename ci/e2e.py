@@ -23,7 +23,7 @@ def make(n, turn):
     if turn: im = im.rotate(90, expand=True); ex[0x112] = 6
     im.save(f'{n}.jpg', quality=92, exif=ex)
 
-time.sleep(25)
+time.sleep(60)
 make('A', False); make('B', True)
 for n in 'AB':
     for k in range(20):
@@ -60,7 +60,12 @@ def js(c):
             return m['result']['result'].get('value')
 
 def start():
-    sh('am', 'force-stop', P); sh('am', 'start', '-n', P + '/.MainActivity'); time.sleep(8); attach()
+    sh('am', 'force-stop', P)
+    for k in range(6):
+        print('start', sh('am', 'start', '-n', P + '/.MainActivity').strip()[-120:]); time.sleep(10)
+        if sh('pidof', P).strip(): break
+        print('not running, crash log:', subprocess.run(['adb', 'logcat', '-d', '-b', 'crash'], capture_output=True).stdout.decode(errors='ignore')[-600:])
+    attach()
     for _ in range(30):
         if js("!!document.querySelectorAll('.pick button')[3] && !document.querySelector('.splash')"): break
         time.sleep(2)
