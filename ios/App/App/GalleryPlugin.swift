@@ -12,7 +12,7 @@ import Capacitor
 class GalleryPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate, UIAdaptivePresentationControllerDelegate {
     let identifier = "GalleryPlugin"
     let jsName = "Gallery"
-    let pluginMethods: [CAPPluginMethod] = ["pick", "thumb"].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
+    let pluginMethods: [CAPPluginMethod] = ["pick", "thumb", "access"].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
     private static let scheme = "ph://"
     private static let most = 20
     private let queue = DispatchQueue(label: "gallery", qos: .userInitiated, attributes: .concurrent)
@@ -32,6 +32,11 @@ class GalleryPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate
                 }
             }
         }
+    }
+
+    /// 放回備份之後用：重裝過的話權限會歸零，不問就看不到以前的照片。問過了就不會再跳
+    @objc func access(_ call: CAPPluginCall) {
+        PHPhotoLibrary.requestAuthorization(for: .readWrite) { _ in call.resolve() }
     }
 
     private func showPicker(_ call: CAPPluginCall) {

@@ -5,6 +5,7 @@ import Sheet from '../ui/Sheet.vue'
 import { state, askNotify, reschedule, exportAs, importFrom, backup } from '../core/store'
 import { canLock, verify, during } from '../core/lock'
 import { platform } from '../core/platform'
+import { regain } from '../core/photos'
 import { pop, say } from '../core/nav'
 import { t, when, setting, lang } from '../core/i18n'
 const s = state.settings, sheet = ref(''), file = ref<HTMLInputElement>()
@@ -28,7 +29,7 @@ async function doExport(k: 'json' | 'txt') { sheet.value = ''; try { await expor
 async function doImport(e: Event) {
   const i = e.target as HTMLInputElement, f = i.files?.[0]; i.value = ''
   if (!f) return
-  try { const n = await importFrom(f); say(n ? t('restored', { n }) : t('already')); reschedule() } catch { say(t('badFile')) }
+  try { const n = await importFrom(f); await regain(); say(n ? t('restored', { n }) : t('already')); reschedule() } catch { say(t('badFile')) }
 }
 </script>
 <template>
