@@ -138,7 +138,9 @@ export async function reschedule() {
     for (let i = 0; i < 15; i++) {
       const at = new Date(); at.setDate(at.getDate() + i); at.setHours(h, m, 0, 0)
       if (at.getTime() <= Date.now() || state.entries[todayKey(at)]) continue
-      notifications.push({ id: i + 1, title: t('askToday'), body: t('nBody'), schedule: { at, allowWhileIdle: true } })
+      notifications.push({ id: i + 1, title: t('askToday'), body: t('nBody'), schedule: { at, allowWhileIdle: true },
+        // 不要求準時到分秒：沒有精確鬧鐘權限時，套件預設會一直把人帶去「鬧鐘與提醒」設定
+        isExactNotification: false })
     }
     if (notifications.length) await LocalNotifications.schedule({ notifications })
   } catch { /* 沒有權限時不影響寫日記 */ }
