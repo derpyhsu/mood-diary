@@ -51,5 +51,6 @@ for lang, (date, line, parts) in NEW.items():
 text = re.sub(r'<(style|script).*?</\1>|<[^>]+>', ' ', page, flags=re.S)
 bad = re.findall(r'Android|Google|MoodDiary|文件／|gallery|指紋鎖', text)
 assert not bad, bad
+assert 'href="../' not in page  # 各 App 網頁不連回工作室首頁
 open(os.path.join(here, 'privacy-ios.html'), 'w', encoding='utf-8').write(page)
 print('ok', len(page))
